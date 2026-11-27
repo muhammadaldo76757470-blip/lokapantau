@@ -51,8 +51,29 @@ class ProjectTransparencyController extends Controller
         $totalAllocated = (int) $allProjects->sum('budget_allocated');
         $totalRealized = (int) $allProjects->sum('budget_realized');
 
+        $mapProjects = $projects->filter(fn (PublicProject $p) => $p->latitude && $p->longitude)
+            ->map(fn (PublicProject $p) => [
+                'code' => $p->project_code,
+                'title' => $p->title,
+                'slug' => $p->slug,
+                'category' => $p->category,
+                'location' => $p->location,
+                'lat' => $p->latitude,
+                'lng' => $p->longitude,
+                'physical' => $p->physical_progress,
+                'financial' => $p->financial_progress,
+                'has_anomaly' => $p->hasBudgetAnomaly(),
+                'variance_gap' => $p->budgetVarianceGap(),
+                'status' => $p->status,
+                'status_label' => $p->statusLabel(),
+                'budget_compact' => PublicProject::formatCompactRupiah($p->budget_allocated),
+                'realized_compact' => PublicProject::formatCompactRupiah($p->budget_realized),
+                'url' => route('proyek.show', $p->slug),
+            ])->values();
+
         return view('projects.index', [
             'projects' => $projects,
+            'mapProjects' => $mapProjects,
             'categories' => PublicProject::query()->select('category')->distinct()->pluck('category'),
             'summary' => [
                 'count' => $allProjects->count(),

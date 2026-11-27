@@ -3,7 +3,7 @@
 @section('title', $report->ticket_code . ' — Detail Laporan SLA LOKAPANTAU')
 
 @section('content')
-<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+<div x-data="{ lightboxSrc: null, lightboxTitle: '' }" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
     <div class="flex flex-wrap items-center justify-between gap-3 text-xs text-slate-400">
         <div class="flex items-center gap-2">
             <a href="{{ route('laporan.index') }}" class="hover:text-cyan-300">Laporan SLA</a>
@@ -25,7 +25,14 @@
                     <span class="px-2.5 py-1 rounded-md bg-slate-800 font-mono font-bold text-cyan-300">{{ $report->ticket_code }}</span>
                     <span class="px-2.5 py-1 rounded-md border {{ $report->statusBadgeClass() }}">{{ $report->statusLabel() }}</span>
                     <span class="px-2.5 py-1 rounded-md border {{ $report->priorityBadgeClass() }}">{{ $report->priorityLabel() }}</span>
-                    <span class="px-2.5 py-1 rounded-md border font-mono {{ $report->slaBadgeClass() }}">{{ $report->slaSummaryText() }}</span>
+                    <span class="px-2.5 py-1 rounded-md border font-mono inline-flex items-center gap-1.5 {{ $report->slaBadgeClass() }}">
+                        @if ($report->slaState() === 'overdue')
+                            <span class="w-1.5 h-1.5 rounded-full bg-rose-400 animate-ping"></span>
+                        @elseif ($report->slaState() === 'warning')
+                            <span class="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse"></span>
+                        @endif
+                        {{ $report->slaSummaryText() }}
+                    </span>
                 </div>
 
                 <h1 class="text-2xl sm:text-3xl font-extrabold text-white">{{ $report->title }}</h1>
@@ -93,7 +100,6 @@
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
         <!-- Left: Evidence, Resolution & Interactive Role Action Panels -->
         <div class="lg:col-span-7 space-y-6">
-            <!-- Two-Way Citizen Sign-Off Card (Shown when awaiting citizen verification) -->
             @if ($report->status === 'menunggu_konfirmasi_warga')
                 <div class="glass-panel rounded-2xl p-6 border border-amber-400/40 bg-amber-500/5 space-y-4">
                     <div class="flex items-start justify-between gap-3">
@@ -106,7 +112,7 @@
 
                     @if (auth()->check() && auth()->id() === $report->user_id)
                         <p class="text-sm text-slate-300">
-                            Petugas menyatakan laporan ini telah selesai ditangani. Periksa hasil di lapangan, lalu pilih apakah kondisi sudah sesuai atau perlu revisi ulang:
+                            Petugas menyatakan laporan ini telah selesai ditangani. Bandingkan foto <strong>Before &amp; After</strong> di bawah, lalu pilih apakah kondisi sudah sesuai atau perlu revisi ulang:
                         </p>
                         <form method="POST" action="{{ route('laporan.citizen-signoff', $report->id) }}" class="space-y-4">
                             @csrf
@@ -160,7 +166,6 @@
                 </div>
             @endif
 
-            <!-- Officer / Auditor Action Panel -->
             @if (auth()->check() && auth()->user()->canManageGovernance() && $report->status !== 'selesai')
                 <div class="glass-panel rounded-2xl p-6 border border-cyan-500/35 space-y-4">
                     <div>
@@ -193,29 +198,44 @@
                 </div>
             @endif
 
-            <!-- Evidence & Notes Display -->
+            <!-- Evidence & Notes Display with Lightbox -->
             <div class="glass-panel rounded-2xl p-6 space-y-5">
-                <h2 class="text-lg font-bold text-white">Dokumentasi & Catatan Penanganan</h2>
+                <div class="flex items-center justify-between gap-2">
+                    <h2 class="text-lg font-bold text-white">Dokumentasi Lapangan (Before &amp; After)</h2>
+                    <span class="text-[11px] text-slate-400">Klik foto untuk memperbesar</span>
+                </div>
 
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div class="p-4 rounded-xl bg-slate-950/70 border border-slate-800 space-y-2">
-                        <div class="text-xs font-mono text-amber-300">BUKTI LAPORAN AWAL (BEFORE)</div>
+                    <div class="p-4 rounded-xl bg-slate-950/70 border border-slate-800 space-y-2.5">
+                        <div class="flex items-center justify-between text-xs">
+                            <span class="font-mono text-amber-300 font-bold">BUKTI LAPORAN AWAL (BEFORE)</span>
+                        </div>
                         @if ($report->evidence_image)
-                            <img src="{{ asset('storage/' . $report->evidence_image) }}" alt="Bukti awal" class="w-full h-44 object-cover rounded-lg border border-slate-800">
+                            <button type="button"
+                                    @click="lightboxSrc = '{{ asset('storage/' . $report->evidence_image) }}'; lightboxTitle = 'Bukti Laporan Awal — {{ $report->ticket_code }}'"
+                                    class="block w-full overflow-hidden rounded-lg border border-slate-800 hover:border-amber-400/60 transition cursor-zoom-in">
+                                <img src="{{ asset('storage/' . $report->evidence_image) }}" alt="Bukti awal" class="w-full h-44 object-cover">
+                            </button>
                         @else
-                            <div class="h-32 rounded-lg bg-slate-900 border border-dashed border-slate-700 flex items-center justify-center text-xs text-slate-500 text-center px-4">
+                            <div class="h-36 rounded-lg bg-slate-900 border border-dashed border-slate-700 flex items-center justify-center text-xs text-slate-500 text-center px-4">
                                 Foto laporan warga tersimpan pada arsip lokasi: {{ $report->location }}
                             </div>
                         @endif
                     </div>
 
-                    <div class="p-4 rounded-xl bg-slate-950/70 border border-slate-800 space-y-2">
-                        <div class="text-xs font-mono text-emerald-300">BUKTI PENYELESAIAN (AFTER)</div>
+                    <div class="p-4 rounded-xl bg-slate-950/70 border border-slate-800 space-y-2.5">
+                        <div class="flex items-center justify-between text-xs">
+                            <span class="font-mono text-emerald-300 font-bold">BUKTI PENYELESAIAN (AFTER)</span>
+                        </div>
                         @if ($report->resolution_image)
-                            <img src="{{ asset('storage/' . $report->resolution_image) }}" alt="Bukti penyelesaian" class="w-full h-44 object-cover rounded-lg border border-slate-800">
+                            <button type="button"
+                                    @click="lightboxSrc = '{{ asset('storage/' . $report->resolution_image) }}'; lightboxTitle = 'Bukti Penyelesaian Petugas — {{ $report->ticket_code }}'"
+                                    class="block w-full overflow-hidden rounded-lg border border-slate-800 hover:border-emerald-400/60 transition cursor-zoom-in">
+                                <img src="{{ asset('storage/' . $report->resolution_image) }}" alt="Bukti penyelesaian" class="w-full h-44 object-cover">
+                            </button>
                         @else
-                            <div class="h-32 rounded-lg bg-slate-900 border border-dashed border-slate-700 flex items-center justify-center text-xs text-slate-500 text-center px-4">
-                                {{ $report->resolution_note ? 'Catatan lapangan petugas tersedia di bawah.' : 'Menunggu unggahan bukti penyelesaian petugas.' }}
+                            <div class="h-36 rounded-lg bg-slate-900 border border-dashed border-slate-700 flex items-center justify-center text-xs text-slate-500 text-center px-4">
+                                {{ $report->resolution_note ? 'Dalam proses pengerjaan lapangan; foto hasil akan diunggah saat penyelesaian.' : 'Menunggu unggahan bukti penyelesaian petugas.' }}
                             </div>
                         @endif
                     </div>
@@ -262,6 +282,17 @@
                     @endforeach
                 </div>
             </div>
+        </div>
+    </div>
+
+    <!-- Image Lightbox Modal -->
+    <div x-show="lightboxSrc !== null" x-cloak class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/90 backdrop-blur-md">
+        <div @click.outside="lightboxSrc = null" class="glass-panel rounded-2xl max-w-4xl w-full p-4 space-y-3 border border-cyan-500/40">
+            <div class="flex items-center justify-between gap-3">
+                <h3 class="text-sm font-bold text-white" x-text="lightboxTitle"></h3>
+                <button @click="lightboxSrc = null" class="px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 hover:text-white text-sm cursor-pointer">Tutup &times;</button>
+            </div>
+            <img :src="lightboxSrc" :alt="lightboxTitle" class="w-full max-h-[75vh] object-contain rounded-xl bg-slate-950">
         </div>
     </div>
 </div>

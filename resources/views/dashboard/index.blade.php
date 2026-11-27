@@ -197,9 +197,10 @@
                 <div class="h-56">
                     <canvas id="auditorSlaChart"></canvas>
                 </div>
-                <div class="pt-2 flex justify-between text-xs">
-                    <a href="{{ route('audit.export-csv') }}" class="text-cyan-300 hover:underline font-semibold">Unduh Laporan CSV Audit &rarr;</a>
-                    <a href="{{ route('audit.index') }}" class="text-emerald-300 hover:underline font-semibold">Verifikasi Ledger Penuh &rarr;</a>
+                <div class="pt-2 flex flex-wrap justify-between gap-2 text-xs">
+                    <a href="{{ route('audit.export-csv') }}" class="text-cyan-300 hover:underline font-semibold">Unduh CSV Audit &rarr;</a>
+                    <a href="{{ route('audit.print') }}" target="_blank" class="text-amber-300 hover:underline font-semibold">Cetak Laporan Resmi &rarr;</a>
+                    <a href="{{ route('audit.index') }}" class="text-emerald-300 hover:underline font-semibold">Verifikasi Ledger &rarr;</a>
                 </div>
             </div>
         </div>

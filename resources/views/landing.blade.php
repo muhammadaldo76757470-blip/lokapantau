@@ -27,7 +27,7 @@
                     <div class="flex flex-wrap items-center gap-3 pt-1">
                         <a href="{{ route('proyek.index') }}"
                            class="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-gradient-to-r from-cyan-500 to-teal-500 text-slate-950 font-bold text-sm hover:from-cyan-400 hover:to-teal-400 shadow-lg shadow-cyan-500/25 transition">
-                            Jelajahi Proyek Publik
+                            Jelajahi Proyek & Peta
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3"/>
                             </svg>
@@ -46,21 +46,50 @@
                     </div>
                 </div>
 
-                <!-- Hero Interactive Live Ledger & Chart Card -->
-                <div class="lg:col-span-5">
-                    <div class="glass-panel rounded-2xl p-5 sm:p-6 space-y-5 relative overflow-hidden">
-                        <div class="flex items-center justify-between gap-2">
+                <!-- Hero Interactive Live Ledger, Chart & Radar Map Switcher -->
+                <div class="lg:col-span-5"
+                     x-data="{
+                        tab: 'chart',
+                        switchTab(next) {
+                            this.tab = next;
+                            if (next === 'map') {
+                                this.$nextTick(() => {
+                                    window.dispatchEvent(new CustomEvent('loka-hero-map-visible'));
+                                });
+                            }
+                        }
+                     }">
+                    <div class="glass-panel rounded-2xl p-5 sm:p-6 space-y-4 relative overflow-hidden">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
                             <div>
                                 <div class="text-xs font-mono uppercase tracking-wider text-cyan-300">Radar Tata Kelola Live</div>
-                                <h2 class="text-lg font-bold text-white mt-0.5">Serapan Keuangan vs Progres Fisik</h2>
+                                <h2 class="text-base font-bold text-white mt-0.5" x-text="tab === 'chart' ? 'Serapan Keuangan vs Progres Fisik' : 'Sebaran Titik Proyek Semarang'"></h2>
                             </div>
                             <span class="px-2.5 py-1 rounded-lg text-[11px] font-mono {{ $chainStatus['is_valid'] ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30' : 'bg-rose-500/15 text-rose-300 border border-rose-500/30' }}">
                                 {{ $chainStatus['is_valid'] ? 'CHAIN VALID' : 'ANOMALY' }} #{{ $chainStatus['total_blocks'] }}
                             </span>
                         </div>
 
-                        <div class="h-56">
+                        <!-- Interactive View Switcher -->
+                        <div class="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-slate-950/85 border border-slate-800 text-xs">
+                            <button type="button" @click="switchTab('chart')"
+                                    class="py-1.5 px-3 rounded-lg font-semibold transition cursor-pointer"
+                                    :class="tab === 'chart' ? 'bg-cyan-500/20 text-cyan-200 border border-cyan-500/40' : 'text-slate-400 hover:text-white'">
+                                Grafik Serapan
+                            </button>
+                            <button type="button" @click="switchTab('map')"
+                                    class="py-1.5 px-3 rounded-lg font-semibold transition cursor-pointer"
+                                    :class="tab === 'map' ? 'bg-cyan-500/20 text-cyan-200 border border-cyan-500/40' : 'text-slate-400 hover:text-white'">
+                                Peta Radar Semarang
+                            </button>
+                        </div>
+
+                        <div x-show="tab === 'chart'" class="h-56">
                             <canvas id="landingBudgetChart"></canvas>
+                        </div>
+
+                        <div x-show="tab === 'map'" x-cloak class="h-56 rounded-xl overflow-hidden border border-cyan-500/25">
+                            <div id="landingRadarMap" class="w-full h-full"></div>
                         </div>
 
                         <div class="grid grid-cols-2 gap-3 pt-2 border-t border-slate-800/80 text-xs">
@@ -89,7 +118,7 @@
                 <div class="glass-panel rounded-2xl p-5">
                     <div class="text-xs font-medium text-slate-400">Proyek Publik Aktif</div>
                     <div class="text-2xl font-extrabold text-white mt-1">{{ $stats['total_projects'] }} Proyek</div>
-                    <div class="text-xs text-slate-400 mt-2">Dilengkapi milestone & bukti lapangan</div>
+                    <div class="text-xs text-slate-400 mt-2">Dilengkapi peta & foto dokumentasi</div>
                 </div>
                 <div class="glass-panel rounded-2xl p-5">
                     <div class="text-xs font-medium text-slate-400">Kepatuhan SLA Aduan</div>
@@ -153,46 +182,58 @@
                 <div class="flex items-center justify-between gap-4 mb-6">
                     <div>
                         <h2 class="text-2xl font-bold text-white">Proyek Publik Dalam Pengawasan</h2>
-                        <p class="text-sm text-slate-400 mt-0.5">Pantau realisasi anggaran dan kesesuaian progres fisik di lapangan.</p>
+                        <p class="text-sm text-slate-400 mt-0.5">Pantau realisasi anggaran, foto lapangan, dan kesesuaian progres fisik.</p>
                     </div>
-                    <a href="{{ route('proyek.index') }}" class="text-sm font-semibold text-cyan-300 hover:text-cyan-200">Lihat Semua &rarr;</a>
+                    <a href="{{ route('proyek.index') }}" class="text-sm font-semibold text-cyan-300 hover:text-cyan-200">Lihat Semua & Peta &rarr;</a>
                 </div>
 
                 <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
                     @foreach ($projects as $project)
-                        <a href="{{ route('proyek.show', $project->slug) }}" class="glass-panel glass-panel-hover rounded-2xl p-5 flex flex-col justify-between gap-4">
-                            <div class="space-y-3">
-                                <div class="flex items-center justify-between gap-2 text-xs">
-                                    <span class="font-mono text-cyan-300">{{ $project->project_code }}</span>
-                                    <span class="px-2.5 py-0.5 rounded-full border {{ $project->statusBadgeClass() }}">{{ $project->statusLabel() }}</span>
-                                </div>
-                                <h3 class="font-bold text-white text-base leading-snug line-clamp-2">{{ $project->title }}</h3>
-                                <p class="text-xs text-slate-400">{{ $project->location }} • {{ $project->responsible_agency }}</p>
-
-                                @if ($project->hasBudgetAnomaly())
-                                    <div class="px-3 py-2 rounded-lg bg-rose-500/10 border border-rose-500/30 text-xs text-rose-300">
-                                        Anomali Serapan: Keuangan {{ $project->financial_progress }}% vs Fisik {{ $project->physical_progress }}% (+{{ $project->budgetVarianceGap() }}%)
+                        <a href="{{ route('proyek.show', $project->slug) }}" class="glass-panel glass-panel-hover rounded-2xl overflow-hidden flex flex-col justify-between">
+                            @if ($project->thumbnailUrl())
+                                <div class="relative h-44 w-full overflow-hidden bg-slate-950">
+                                    <img src="{{ $project->thumbnailUrl() }}" alt="{{ $project->title }}" class="w-full h-full object-cover transition duration-300 hover:scale-105">
+                                    <div class="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/35 to-transparent"></div>
+                                    <div class="absolute top-3 left-3 right-3 flex items-center justify-between gap-2 text-[11px]">
+                                        <span class="px-2.5 py-0.5 rounded-full bg-slate-950/85 border border-cyan-500/35 font-mono text-cyan-300">{{ $project->project_code }}</span>
+                                        <span class="px-2.5 py-0.5 rounded-full bg-slate-950/85 border {{ $project->statusBadgeClass() }}">{{ $project->statusLabel() }}</span>
                                     </div>
-                                @endif
-                            </div>
-
-                            <div class="space-y-2.5 pt-3 border-t border-slate-800/80">
-                                <div>
-                                    <div class="flex justify-between text-xs mb-1">
-                                        <span class="text-slate-400">Progres Fisik</span>
-                                        <span class="font-semibold text-cyan-300">{{ $project->physical_progress }}%</span>
-                                    </div>
-                                    <div class="w-full h-2 rounded-full bg-slate-800 overflow-hidden">
-                                        <div class="h-full bg-gradient-to-r from-cyan-500 to-emerald-400" style="width: {{ $project->physical_progress }}%"></div>
+                                    <div class="absolute bottom-3 left-3 text-[11px] font-medium text-slate-200">
+                                        {{ $project->category }}
                                     </div>
                                 </div>
-                                <div>
-                                    <div class="flex justify-between text-xs mb-1">
-                                        <span class="text-slate-400">Serapan Anggaran ({{ \App\Models\PublicProject::formatCompactRupiah($project->budget_realized) }})</span>
-                                        <span class="font-semibold text-amber-300">{{ $project->financial_progress }}%</span>
+                            @endif
+
+                            <div class="p-5 flex-1 flex flex-col justify-between gap-4">
+                                <div class="space-y-2.5">
+                                    <h3 class="font-bold text-white text-base leading-snug line-clamp-2">{{ $project->title }}</h3>
+                                    <p class="text-xs text-slate-400">{{ $project->location }} • {{ $project->responsible_agency }}</p>
+
+                                    @if ($project->hasBudgetAnomaly())
+                                        <div class="px-3 py-2 rounded-lg bg-rose-500/10 border border-rose-500/30 text-xs text-rose-300">
+                                            Anomali Serapan: Keuangan {{ $project->financial_progress }}% vs Fisik {{ $project->physical_progress }}% (+{{ $project->budgetVarianceGap() }}%)
+                                        </div>
+                                    @endif
+                                </div>
+
+                                <div class="space-y-2.5 pt-3 border-t border-slate-800/80">
+                                    <div>
+                                        <div class="flex justify-between text-xs mb-1">
+                                            <span class="text-slate-400">Progres Fisik</span>
+                                            <span class="font-semibold text-cyan-300">{{ $project->physical_progress }}%</span>
+                                        </div>
+                                        <div class="w-full h-2 rounded-full bg-slate-800 overflow-hidden">
+                                            <div class="h-full bg-gradient-to-r from-cyan-500 to-emerald-400" style="width: {{ $project->physical_progress }}%"></div>
+                                        </div>
                                     </div>
-                                    <div class="w-full h-2 rounded-full bg-slate-800 overflow-hidden">
-                                        <div class="h-full {{ $project->hasBudgetAnomaly() ? 'bg-rose-500' : 'bg-amber-400' }}" style="width: {{ $project->financial_progress }}%"></div>
+                                    <div>
+                                        <div class="flex justify-between text-xs mb-1">
+                                            <span class="text-slate-400">Serapan ({{ \App\Models\PublicProject::formatCompactRupiah($project->budget_realized) }})</span>
+                                            <span class="font-semibold text-amber-300">{{ $project->financial_progress }}%</span>
+                                        </div>
+                                        <div class="w-full h-2 rounded-full bg-slate-800 overflow-hidden">
+                                            <div class="h-full {{ $project->hasBudgetAnomaly() ? 'bg-rose-500' : 'bg-amber-400' }}" style="width: {{ $project->financial_progress }}%"></div>
+                                        </div>
                                     </div>
                                 </div>
                             </div>
@@ -220,7 +261,12 @@
                                         <span class="font-mono font-semibold text-cyan-300">{{ $report->ticket_code }}</span>
                                         <span class="px-2 py-0.5 rounded-md border {{ $report->statusBadgeClass() }}">{{ $report->statusLabel() }}</span>
                                     </div>
-                                    <span class="px-2 py-0.5 rounded-md border font-mono {{ $report->slaBadgeClass() }}">
+                                    <span class="px-2 py-0.5 rounded-md border font-mono inline-flex items-center gap-1.5 {{ $report->slaBadgeClass() }}">
+                                        @if ($report->slaState() === 'overdue')
+                                            <span class="w-1.5 h-1.5 rounded-full bg-rose-400 animate-ping"></span>
+                                        @elseif ($report->slaState() === 'warning')
+                                            <span class="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse"></span>
+                                        @endif
                                         {{ $report->slaSummaryText() }}
                                     </span>
                                 </div>
@@ -268,58 +314,87 @@
 <script>
 document.addEventListener('DOMContentLoaded', () => {
     const canvas = document.getElementById('landingBudgetChart');
-    if (!canvas || typeof window.Chart === 'undefined') return;
-
-    const projectData = @json($chartProjects);
-    new window.Chart(canvas, {
-        type: 'bar',
-        data: {
-            labels: projectData.map(p => p.code.replace('PRJ-SMG-2026-', '#')),
-            datasets: [
-                {
-                    label: 'Progres Fisik (%)',
-                    data: projectData.map(p => p.physical),
-                    backgroundColor: 'rgba(34, 211, 238, 0.78)',
-                    borderRadius: 6,
-                },
-                {
-                    label: 'Serapan Keuangan (%)',
-                    data: projectData.map(p => p.financial),
-                    backgroundColor: 'rgba(245, 158, 11, 0.78)',
-                    borderRadius: 6,
-                }
-            ]
-        },
-        options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            plugins: {
-                legend: {
-                    labels: { color: '#cbd5e1', font: { size: 11 } }
-                },
-                tooltip: {
-                    callbacks: {
-                        title: (items) => {
-                            const idx = items[0].dataIndex;
-                            return projectData[idx].short_title;
+    if (canvas && typeof window.Chart !== 'undefined') {
+        const projectData = @json($chartProjects);
+        new window.Chart(canvas, {
+            type: 'bar',
+            data: {
+                labels: projectData.map(p => p.code.replace('PRJ-SMG-2026-', '#')),
+                datasets: [
+                    {
+                        label: 'Progres Fisik (%)',
+                        data: projectData.map(p => p.physical),
+                        backgroundColor: 'rgba(34, 211, 238, 0.78)',
+                        borderRadius: 6,
+                    },
+                    {
+                        label: 'Serapan Keuangan (%)',
+                        data: projectData.map(p => p.financial),
+                        backgroundColor: 'rgba(245, 158, 11, 0.78)',
+                        borderRadius: 6,
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { labels: { color: '#cbd5e1', font: { size: 11 } } },
+                    tooltip: {
+                        callbacks: {
+                            title: (items) => projectData[items[0].dataIndex].short_title
                         }
                     }
-                }
-            },
-            scales: {
-                x: {
-                    ticks: { color: '#94a3b8', font: { size: 11 } },
-                    grid: { display: false }
                 },
-                y: {
-                    min: 0,
-                    max: 100,
-                    ticks: { color: '#94a3b8', callback: v => v + '%' },
-                    grid: { color: 'rgba(148, 163, 184, 0.12)' }
+                scales: {
+                    x: { ticks: { color: '#94a3b8', font: { size: 11 } }, grid: { display: false } },
+                    y: {
+                        min: 0, max: 100,
+                        ticks: { color: '#94a3b8', callback: v => v + '%' },
+                        grid: { color: 'rgba(148, 163, 184, 0.12)' }
+                    }
                 }
             }
+        });
+    }
+
+    let heroMap = null;
+    const mapProjects = @json($mapProjects);
+
+    function initHeroMap() {
+        const el = document.getElementById('landingRadarMap');
+        if (!el || typeof window.L === 'undefined') return;
+        if (heroMap) {
+            setTimeout(() => heroMap.invalidateSize(), 80);
+            return;
         }
-    });
+
+        heroMap = window.L.map(el, { zoomControl: true }).setView([-7.002, 110.442], 11);
+        window.L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+            maxZoom: 18,
+            attribution: '&copy; OpenStreetMap &copy; CARTO'
+        }).addTo(heroMap);
+
+        mapProjects.forEach(p => {
+            const variant = p.has_anomaly ? 'anomaly' : (p.status === 'selesai' ? 'completed' : 'active');
+            const marker = window.L.marker([p.lat, p.lng], {
+                icon: window.createLokaMarkerIcon(variant)
+            }).addTo(heroMap);
+
+            marker.bindPopup(`
+                <div class="space-y-1.5 min-w-[200px]">
+                    <div class="text-[11px] font-mono text-cyan-300">${p.code} • ${p.status_label}</div>
+                    <div class="font-bold text-white text-xs">${p.title}</div>
+                    <div class="text-[11px] text-slate-300">Fisik: <strong class="text-cyan-300">${p.physical}%</strong> • Dana: <strong class="text-amber-300">${p.financial}%</strong></div>
+                    <a href="${p.url}" class="inline-block text-[11px] font-semibold text-cyan-300 underline">Buka Dossier &rarr;</a>
+                </div>
+            `);
+        });
+
+        setTimeout(() => heroMap.invalidateSize(), 120);
+    }
+
+    window.addEventListener('loka-hero-map-visible', initHeroMap);
 });
 </script>
 @endpush

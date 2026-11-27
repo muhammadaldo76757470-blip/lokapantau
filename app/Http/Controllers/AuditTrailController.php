@@ -3,6 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Models\AuditLog;
+use App\Models\CitizenReport;
+use App\Models\PublicProject;
 use App\Services\AuditChainService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -99,6 +101,33 @@ class AuditTrailController extends Controller
             fclose($handle);
         }, $filename, [
             'Content-Type' => 'text/csv; charset=UTF-8',
+        ]);
+    }
+
+    public function printReport(AuditChainService $auditService): View
+    {
+        $verification = $auditService->verifyChain();
+        $projects = PublicProject::query()->orderByDesc('budget_allocated')->get();
+        $reports = CitizenReport::query()->with('project')->orderBy('sla_deadline')->get();
+        $recentLogs = AuditLog::query()->orderByDesc('sequence_number')->take(15)->get();
+
+        $totalAllocated = (int) $projects->sum('budget_allocated');
+        $totalRealized = (int) $projects->sum('budget_realized');
+
+        return view('audit.print', [
+            'verification' => $verification,
+            'projects' => $projects,
+            'reports' => $reports,
+            'recentLogs' => $recentLogs,
+            'summary' => [
+                'total_allocated' => PublicProject::formatRupiah($totalAllocated),
+                'total_realized' => PublicProject::formatRupiah($totalRealized),
+                'absorption_percent' => $totalAllocated > 0 ? round(($totalRealized / $totalAllocated) * 100, 1) : 0,
+                'anomaly_count' => $projects->filter(fn (PublicProject $p) => $p->hasBudgetAnomaly())->count(),
+                'sla_on_track' => $reports->filter(fn (CitizenReport $r) => $r->slaState() === 'on_track')->count(),
+                'sla_warning' => $reports->filter(fn (CitizenReport $r) => $r->slaState() === 'warning')->count(),
+                'sla_overdue' => $reports->filter(fn (CitizenReport $r) => $r->slaState() === 'overdue')->count(),
+            ],
         ]);
     }
 }

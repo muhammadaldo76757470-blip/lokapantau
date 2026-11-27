@@ -27,6 +27,9 @@
             <a href="{{ route('audit.export-csv') }}" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl glass-panel text-slate-200 font-semibold text-xs hover:border-cyan-400 transition">
                 Ekspor Ledger (.CSV)
             </a>
+            <a href="{{ route('audit.print') }}" target="_blank" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-cyan-300 font-semibold text-xs hover:border-cyan-400 transition">
+                Cetak Laporan Audit Resmi
+            </a>
         </div>
     </div>
 

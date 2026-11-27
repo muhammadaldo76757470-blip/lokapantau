@@ -46,6 +46,23 @@ class LandingController extends Controller
             'realized_m' => round($p->budget_realized / 1_000_000_000, 2),
         ])->values();
 
+        $mapProjects = $projects->filter(fn (PublicProject $p) => $p->latitude && $p->longitude)
+            ->map(fn (PublicProject $p) => [
+                'code' => $p->project_code,
+                'title' => $p->title,
+                'slug' => $p->slug,
+                'location' => $p->location,
+                'lat' => $p->latitude,
+                'lng' => $p->longitude,
+                'physical' => $p->physical_progress,
+                'financial' => $p->financial_progress,
+                'has_anomaly' => $p->hasBudgetAnomaly(),
+                'status' => $p->status,
+                'status_label' => $p->statusLabel(),
+                'budget_compact' => PublicProject::formatCompactRupiah($p->budget_allocated),
+                'url' => route('proyek.show', $p->slug),
+            ])->values();
+
         return view('landing', [
             'projects' => $projects->take(3),
             'recentReports' => $allReports->take(4),
@@ -62,6 +79,7 @@ class LandingController extends Controller
             ],
             'chainStatus' => $chainStatus,
             'chartProjects' => $chartProjects,
+            'mapProjects' => $mapProjects,
         ]);
     }
 }

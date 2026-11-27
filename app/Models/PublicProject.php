@@ -28,6 +28,7 @@ class PublicProject extends Model
         'start_date',
         'target_end_date',
         'description',
+        'thumbnail_image',
         'last_updated_by',
     ];
 
@@ -73,6 +74,11 @@ class PublicProject extends Model
     public function hasBudgetAnomaly(): bool
     {
         return $this->budgetVarianceGap() >= 15 && $this->physical_progress < 100;
+    }
+
+    public function thumbnailUrl(): ?string
+    {
+        return $this->thumbnail_image ? asset($this->thumbnail_image) : null;
     }
 
     public static function formatRupiah(int $amount): string

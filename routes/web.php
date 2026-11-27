@@ -40,6 +40,7 @@ Route::post('/laporan/{report}/konfirmasi-warga', [CitizenReportController::clas
 Route::get('/audit-trail', [AuditTrailController::class, 'index'])->name('audit.index');
 Route::post('/audit-trail/verify', [AuditTrailController::class, 'verify'])->name('audit.verify');
 Route::get('/audit-trail/ekspor-csv', [AuditTrailController::class, 'exportCsv'])->name('audit.export-csv');
+Route::get('/audit-trail/cetak', [AuditTrailController::class, 'printReport'])->name('audit.print');
 
 // Dashboard Multi-Role
 Route::get('/dashboard', [DashboardController::class, 'index'])
