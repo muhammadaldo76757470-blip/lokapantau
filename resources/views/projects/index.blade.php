@@ -47,7 +47,7 @@
     </div>
 
     <!-- Interactive Geospatial Radar Map -->
-    <div id="radarMapSection" class="glass-panel rounded-2xl p-5 space-y-4">
+    <div id="radarMapSection" x-data="{ darkMap: true }" class="glass-panel rounded-2xl p-5 space-y-4">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
                 <div class="text-xs font-mono uppercase tracking-wider text-cyan-300">Peta Pengawasan Geospasial Semarang</div>
@@ -66,10 +66,14 @@
                     <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
                     Selesai 100%
                 </span>
+                <button type="button" @click="darkMap = !darkMap"
+                        class="px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-700 hover:border-cyan-400 text-slate-200 font-semibold transition cursor-pointer"
+                        x-text="darkMap ? 'Mode Peta Terang' : 'Mode Peta Gelap'">
+                </button>
             </div>
         </div>
 
-        <div id="projectsRadarMap" class="w-full h-[360px] rounded-xl overflow-hidden border border-cyan-500/25"></div>
+        <div id="projectsRadarMap" :class="{ 'loka-dark-map': darkMap }" class="w-full h-[360px] rounded-xl overflow-hidden border border-cyan-500/25 loka-dark-map"></div>
     </div>
 
     <!-- Filter Bar -->
@@ -209,9 +213,9 @@ document.addEventListener('DOMContentLoaded', () => {
     const projects = @json($mapProjects);
     const map = window.L.map(mapEl).setView([-7.002, 110.442], 12);
 
-    window.L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
-        maxZoom: 18,
-        attribution: '&copy; OpenStreetMap &copy; CARTO'
+    window.L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom: 19,
+        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
     }).addTo(map);
 
     const markersByCode = {};

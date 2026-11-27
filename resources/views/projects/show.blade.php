@@ -161,7 +161,7 @@
                             {{ number_format($project->latitude, 4) }}, {{ number_format($project->longitude, 4) }}
                         </span>
                     </div>
-                    <div id="singleProjectMap" class="w-full h-64 rounded-xl overflow-hidden border border-cyan-500/25"></div>
+                    <div id="singleProjectMap" class="w-full h-64 rounded-xl overflow-hidden border border-cyan-500/25 loka-dark-map"></div>
                 </div>
             @endif
 
@@ -265,9 +265,9 @@ document.addEventListener('DOMContentLoaded', () => {
     const variant = hasAnomaly ? 'anomaly' : ('{{ $project->status }}' === 'selesai' ? 'completed' : 'active');
 
     const map = window.L.map(mapEl).setView([lat, lng], 14);
-    window.L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
-        maxZoom: 18,
-        attribution: '&copy; OpenStreetMap &copy; CARTO'
+    window.L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom: 19,
+        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
     }).addTo(map);
 
     window.L.circle([lat, lng], {

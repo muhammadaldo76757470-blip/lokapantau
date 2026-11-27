@@ -89,7 +89,7 @@
                         </div>
 
                         <div x-show="tab === 'map'" x-cloak class="h-56 rounded-xl overflow-hidden border border-cyan-500/25">
-                            <div id="landingRadarMap" class="w-full h-full"></div>
+                            <div id="landingRadarMap" class="w-full h-full loka-dark-map"></div>
                         </div>
 
                         <div class="grid grid-cols-2 gap-3 pt-2 border-t border-slate-800/80 text-xs">
@@ -370,9 +370,9 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         heroMap = window.L.map(el, { zoomControl: true }).setView([-7.002, 110.442], 11);
-        window.L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
-            maxZoom: 18,
-            attribution: '&copy; OpenStreetMap &copy; CARTO'
+        window.L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            maxZoom: 19,
+            attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
         }).addTo(heroMap);
 
         mapProjects.forEach(p => {
