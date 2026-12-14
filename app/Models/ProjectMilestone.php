@@ -48,10 +48,10 @@ class ProjectMilestone extends Model
     public function statusBadgeClass(): string
     {
         return match ($this->status) {
-            'terverifikasi' => 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30',
-            'berjalan' => 'bg-cyan-500/15 text-cyan-300 border-cyan-500/30',
-            'tertunda' => 'bg-rose-500/15 text-rose-300 border-rose-500/30',
-            default => 'bg-slate-500/15 text-slate-300 border-slate-500/30',
+            'terverifikasi' => 'bg-emerald-50 text-emerald-800 border-emerald-200',
+            'berjalan' => 'bg-blue-50 text-[#0F2D52] border-blue-200',
+            'tertunda' => 'bg-rose-50 text-rose-800 border-rose-200',
+            default => 'bg-slate-100 text-slate-700 border-slate-200',
         };
     }
 }

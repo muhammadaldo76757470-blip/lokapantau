@@ -113,11 +113,11 @@ class PublicProject extends Model
     public function statusBadgeClass(): string
     {
         return match ($this->status) {
-            'selesai' => 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30',
-            'bermasalah' => 'bg-rose-500/15 text-rose-300 border-rose-500/30',
-            'evaluasi' => 'bg-amber-500/15 text-amber-300 border-amber-500/30',
-            'perencanaan' => 'bg-slate-500/15 text-slate-300 border-slate-500/30',
-            default => 'bg-cyan-500/15 text-cyan-300 border-cyan-500/30',
+            'selesai' => 'bg-emerald-50 text-emerald-800 border-emerald-200',
+            'bermasalah' => 'bg-rose-50 text-rose-800 border-rose-200',
+            'evaluasi' => 'bg-amber-50 text-amber-800 border-amber-200',
+            'perencanaan' => 'bg-slate-100 text-slate-700 border-slate-200',
+            default => 'bg-blue-50 text-[#0F2D52] border-blue-200',
         };
     }
 
@@ -133,9 +133,9 @@ class PublicProject extends Model
     public function riskBadgeClass(): string
     {
         return match ($this->risk_level) {
-            'tinggi' => 'bg-rose-500/15 text-rose-300 border-rose-500/30',
-            'sedang' => 'bg-amber-500/15 text-amber-300 border-amber-500/30',
-            default => 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30',
+            'tinggi' => 'bg-rose-50 text-rose-800 border-rose-200',
+            'sedang' => 'bg-amber-50 text-amber-800 border-amber-200',
+            default => 'bg-emerald-50 text-emerald-800 border-emerald-200',
         };
     }
 }

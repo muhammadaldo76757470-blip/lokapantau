@@ -23,53 +23,92 @@ class DatabaseSeeder extends Seeder
         // 1. Seed Users (3 Primary Demo Roles + 2 Additional Citizens)
         $warga = User::create([
             'name' => 'Budi Santoso',
+            'username' => 'warga',
             'email' => 'warga@lokapantau.id',
             'password' => Hash::make('password123'),
             'nik' => '3374061504980002',
+            'kk' => '3374061201100001',
             'phone' => '081228114401',
             'role' => 'warga',
+            'status' => 'active',
+            'email_verified_at' => $now,
+            'profile_completed_at' => $now,
             'avatar_color' => '#06b6d4',
         ]);
 
         $petugas = User::create([
             'name' => 'Ir. Hendra Wijaya, M.T.',
+            'username' => 'petugas',
             'email' => 'petugas@lokapantau.id',
             'password' => Hash::make('password123'),
             'nik' => '3374010903820004',
             'phone' => '08112700412',
             'role' => 'petugas',
             'agency_name' => 'Dinas Pekerjaan Umum & Tata Ruang Kota Semarang',
+            'nip' => '197508172003121002',
+            'unit_kerja' => 'Bidang Bina Marga',
+            'status' => 'active',
+            'email_verified_at' => $now,
+            'profile_completed_at' => $now,
             'avatar_color' => '#3b82f6',
         ]);
 
         $auditor = User::create([
             'name' => 'Dra. Ratna Kusuma, Ak., CA.',
+            'username' => 'auditor',
             'email' => 'auditor@lokapantau.id',
             'password' => Hash::make('password123'),
             'nik' => '3374022207790001',
             'phone' => '08112988310',
             'role' => 'auditor',
             'agency_name' => 'Inspektorat Daerah Kota Semarang',
+            'nip' => '198203102008012005',
+            'unit_kerja' => 'Bidang Pengawasan Akuntabilitas',
+            'status' => 'active',
+            'email_verified_at' => $now,
+            'profile_completed_at' => $now,
             'avatar_color' => '#10b981',
+        ]);
+
+        $admin = User::create([
+            'name' => 'Administrator LOKAPANTAU',
+            'username' => 'admin',
+            'email' => 'admin@lokapantau.id',
+            'password' => Hash::make('password123'),
+            'role' => 'admin',
+            'status' => 'active',
+            'email_verified_at' => $now,
+            'profile_completed_at' => $now,
+            'avatar_color' => '#7c3aed',
         ]);
 
         $siti = User::create([
             'name' => 'Siti Aminah',
+            'username' => 'siti.aminah',
             'email' => 'siti.aminah@warga.id',
             'password' => Hash::make('password123'),
             'nik' => '3374054809950007',
+            'kk' => '3374051201150002',
             'phone' => '085641239800',
             'role' => 'warga',
+            'status' => 'active',
+            'email_verified_at' => $now,
+            'profile_completed_at' => $now,
             'avatar_color' => '#8b5cf6',
         ]);
 
         $dimas = User::create([
             'name' => 'Dimas Pratama',
+            'username' => 'dimas.pratama',
             'email' => 'dimas.pratama@warga.id',
             'password' => Hash::make('password123'),
             'nik' => '3374081201010003',
+            'kk' => '3374081201010004',
             'phone' => '082138451120',
             'role' => 'warga',
+            'status' => 'active',
+            'email_verified_at' => $now,
+            'profile_completed_at' => $now,
             'avatar_color' => '#f59e0b',
         ]);
 
@@ -120,10 +159,10 @@ class DatabaseSeeder extends Seeder
             ],
             [
                 'project_code' => 'PRJ-SMG-2026-002',
-                'title' => 'Perbaikan Jalan & Trotoar Ramah Difabel Koridor Tembalang–Banyumanik',
+                'title' => 'Perbaikan Jalan & Trotoar Ramah Difabel Koridor Tembalang - Banyumanik',
                 'slug' => 'perbaikan-jalan-trotoar-difabel-tembalang-banyumanik',
                 'category' => 'Infrastruktur Jalan',
-                'location' => 'Jl. Prof. Soedarto – Ngesrep, Kec. Tembalang',
+                'location' => 'Jl. Prof. Soedarto - Ngesrep, Kec. Tembalang',
                 'latitude' => -7.0521450,
                 'longitude' => 110.4368120,
                 'responsible_agency' => 'Dinas Pekerjaan Umum & Tata Ruang',
@@ -252,7 +291,7 @@ class DatabaseSeeder extends Seeder
                 'description' => 'Revitalisasi 48 lapak kuliner higienis lengkap dengan Instalasi Pengolahan Air Limbah (IPAL) terpadu dan papan informasi retribusi pasar transparan berbasis QR.',
                 'thumbnail_image' => 'images/projects/pedurungan-pasar.png',
                 'milestones' => [
-                    ['1', 'Pembangunan Bak Penampungan IPAL Blok A–C', 30, 30, 570_000_000, 'terverifikasi', 'Uji kedap air kolam IPAL dinyatakan lulus.'],
+                    ['1', 'Pembangunan Bak Penampungan IPAL Blok A-C', 30, 30, 570_000_000, 'terverifikasi', 'Uji kedap air kolam IPAL dinyatakan lulus.'],
                     ['2', 'Konstruksi Atap Canopy & Meja Keramik Lapak', 60, 57, 570_000_000, 'berjalan', '40 dari 48 lapak telah terpasang keramik dan keran air bersih.'],
                     ['3', 'Pemasangan Papan Retribusi Digital & QR Kios', 85, 0, 0, 'terjadwal', 'Integrasi data pedagang bersama pengelola pasar.'],
                     ['4', 'Uji Aliran IPAL & Penyerahan Kunci Pedagang', 100, 0, 0, 'terjadwal', 'Direncanakan minggu ketiga Desember 2026.'],
@@ -379,7 +418,7 @@ class DatabaseSeeder extends Seeder
                 'title' => '12 Titik Lampu PJU Surya di Ruas Tambaklorok Padam Total Setelah Pemasangan',
                 'category' => 'Penerangan & Energi',
                 'priority' => 'tinggi',
-                'location' => 'Jl. Tambak Mulyo – Kampung Nelayan Tambaklorok',
+                'location' => 'Jl. Tambak Mulyo - Kampung Nelayan Tambaklorok',
                 'description' => 'Lampu hanya menyala selama 2 hari pertama lalu mati total sejak malam ketiga. Warga khawatir keselamatan nelayan dan pengendara saat dini hari.',
                 'evidence_image' => 'reports/evidence/lp-0103-tambaklorok.png',
                 'status' => 'revisi',

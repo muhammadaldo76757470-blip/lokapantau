@@ -59,6 +59,8 @@ class AuditLog extends Model
             'REPORT_SUBMITTED' => 'Laporan Warga Masuk',
             'REPORT_STATUS_CHANGED' => 'Tindak Lanjut Petugas',
             'CITIZEN_SIGN_OFF' => 'Verifikasi Dua Arah Warga',
+            'ACCOUNT_APPROVED' => 'Persetujuan Akun Petugas/Auditor',
+            'ACCOUNT_REJECTED' => 'Penolakan Akun Petugas/Auditor',
             default => str_replace('_', ' ', $this->action_type),
         };
     }
@@ -66,12 +68,14 @@ class AuditLog extends Model
     public function actionBadgeClass(): string
     {
         return match ($this->action_type) {
-            'CITIZEN_SIGN_OFF' => 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30',
-            'PROGRESS_UPDATED' => 'bg-cyan-500/15 text-cyan-300 border-cyan-500/30',
-            'REPORT_SUBMITTED' => 'bg-amber-500/15 text-amber-300 border-amber-500/30',
-            'REPORT_STATUS_CHANGED' => 'bg-sky-500/15 text-sky-300 border-sky-500/30',
-            'PROJECT_CREATED' => 'bg-indigo-500/15 text-indigo-300 border-indigo-500/30',
-            default => 'bg-slate-500/15 text-slate-300 border-slate-500/30',
+            'CITIZEN_SIGN_OFF' => 'bg-emerald-50 text-emerald-800 border-emerald-200',
+            'PROGRESS_UPDATED' => 'bg-blue-50 text-[#0F2D52] border-blue-200',
+            'REPORT_SUBMITTED' => 'bg-amber-50 text-amber-800 border-amber-200',
+            'REPORT_STATUS_CHANGED' => 'bg-sky-50 text-sky-800 border-sky-200',
+            'PROJECT_CREATED' => 'bg-slate-100 text-slate-700 border-slate-200',
+            'ACCOUNT_APPROVED' => 'bg-emerald-50 text-emerald-800 border-emerald-200',
+            'ACCOUNT_REJECTED' => 'bg-rose-50 text-rose-800 border-rose-200',
+            default => 'bg-slate-100 text-slate-700 border-slate-200',
         };
     }
 }

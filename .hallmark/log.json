@@ -1,0 +1,24 @@
+[
+ {
+  "date": "2026-12-10",
+  "mode": "redesign",
+  "depth": "polish",
+  "scope": "site",
+  "genre": "editorial",
+  "prompt": "perbaiki tampilan UI/UX agar tidak berantakan menggunakan Hallmark",
+  "floor": "0 FAIL",
+  "fixed": ["26a", "40", "49a", "72", "75", "F19", "F26"],
+  "structural_printed": ["58"],
+  "kept": {
+   "links": "28/28",
+   "fields": "15/15",
+   "headings": "15/15",
+   "figures": "28/28"
+  },
+  "sweep": {
+   "before": "53 FAIL, 55 REFLEX",
+   "after": "6 FAIL (all gate 58, structural), 37 REFLEX"
+  },
+  "stamp": "Hallmark · checked: 2026-12-10"
+ }
+]

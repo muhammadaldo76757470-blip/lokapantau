@@ -11,19 +11,16 @@ window.L = L;
 window.createLokaMarkerIcon = function (variant = 'active') {
     const palette = {
         anomaly: {
-            core: '#f43f5e',
-            ring: 'rgba(244, 63, 94, 0.35)',
-            pulse: 'loka-marker-pulse',
+            core: '#be123c',
+            ring: 'rgba(190, 18, 60, 0.22)',
         },
         completed: {
-            core: '#10b981',
-            ring: 'rgba(16, 185, 129, 0.3)',
-            pulse: '',
+            core: '#15803d',
+            ring: 'rgba(21, 128, 61, 0.20)',
         },
         active: {
-            core: '#06b6d4',
-            ring: 'rgba(6, 182, 212, 0.32)',
-            pulse: '',
+            core: '#0f2d52',
+            ring: 'rgba(15, 45, 82, 0.20)',
         },
     };
 
@@ -33,8 +30,8 @@ window.createLokaMarkerIcon = function (variant = 'active') {
         className: 'loka-div-icon',
         html: `
             <div class="relative flex items-center justify-center w-7 h-7">
-                <span class="absolute inset-0 rounded-full ${style.pulse}" style="background:${style.ring};"></span>
-                <span class="relative w-3.5 h-3.5 rounded-full border-2 border-slate-950 shadow-lg" style="background:${style.core};"></span>
+                <span class="absolute inset-0 rounded-full" style="background:${style.ring};"></span>
+                <span class="relative w-4 h-4 rounded-full border-2 border-white shadow-md" style="background:${style.core};"></span>
             </div>
         `,
         iconSize: [28, 28],

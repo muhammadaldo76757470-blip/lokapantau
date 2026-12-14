@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Laporan Resmi Audit Transparansi & SLA — LOKAPANTAU</title>
+    <title>Laporan Resmi Audit Transparansi & SLA | LOKAPANTAU</title>
     @vite(['resources/css/app.css'])
     <style>
         body {
@@ -21,7 +21,7 @@
 <body class="font-sans antialiased text-slate-900 bg-slate-100 py-8 px-4">
     <div class="max-w-5xl mx-auto mb-5 flex flex-wrap items-center justify-between gap-3 no-print">
         <a href="{{ route('audit.index') }}" class="px-4 py-2 rounded-lg bg-slate-800 text-white text-xs font-semibold hover:bg-slate-700">
-            &larr; Kembali ke Ledger Audit
+            Kembali ke Ledger Audit
         </a>
         <button onclick="window.print()" class="px-5 py-2.5 rounded-lg bg-cyan-600 text-white text-xs font-bold hover:bg-cyan-700 cursor-pointer shadow">
             Cetak / Simpan sebagai PDF
@@ -32,9 +32,9 @@
         <!-- Formal Header -->
         <div class="border-b-2 border-slate-900 pb-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
-                <div class="text-xs font-mono uppercase tracking-widest text-cyan-700 font-bold">LOKAPANTAU • Smart Governance & Public Service</div>
+                <div class="text-xs font-mono uppercase tracking-widest text-cyan-700 font-bold">LOKAPANTAU | Smart Governance & Public Service</div>
                 <h1 class="text-2xl font-extrabold text-slate-900 mt-1">Laporan Audit Transparansi Anggaran, SLA &amp; Integritas Data</h1>
-                <p class="text-xs text-slate-600 mt-1">Ringkasan pengawasan publik berbasis SDG 16 — Dicetak pada {{ now('Asia/Jakarta')->format('d M Y, H:i') }} WIB</p>
+                <p class="text-xs text-slate-600 mt-1">Ringkasan pengawasan publik berbasis SDG 16. Dicetak pada {{ now('Asia/Jakarta')->format('d M Y, H:i') }} WIB</p>
             </div>
             <div class="px-4 py-2.5 rounded-xl border {{ $verification['is_valid'] ? 'bg-emerald-50 border-emerald-300 text-emerald-800' : 'bg-rose-50 border-rose-300 text-rose-800' }} text-xs">
                 <div class="font-bold">{{ $verification['is_valid'] ? 'SHA-256 LEDGER UTUH' : 'ANOMALI LEDGER TERDETEKSI' }}</div>
@@ -136,7 +136,7 @@
             <div>
                 Head Hash Terkini: <span class="font-mono text-slate-800">{{ $verification['last_hash'] }}</span>
             </div>
-            <div>LOKAPANTAU • TECHCOMFEST 2027</div>
+            <div>LOKAPANTAU | TECHCOMFEST 2027</div>
         </div>
     </div>
 </body>

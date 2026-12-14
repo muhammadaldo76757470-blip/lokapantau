@@ -138,9 +138,9 @@ class CitizenReport extends Model
     public function slaBadgeClass(): string
     {
         return match ($this->slaState()) {
-            'overdue' => 'bg-rose-500/15 text-rose-300 border-rose-500/35',
-            'warning' => 'bg-amber-500/15 text-amber-300 border-amber-500/35',
-            default => 'bg-emerald-500/15 text-emerald-300 border-emerald-500/35',
+            'overdue' => 'bg-rose-50 text-rose-800 border-rose-200',
+            'warning' => 'bg-amber-50 text-amber-800 border-amber-200',
+            default => 'bg-emerald-50 text-emerald-800 border-emerald-200',
         };
     }
 
@@ -159,11 +159,11 @@ class CitizenReport extends Model
     public function statusBadgeClass(): string
     {
         return match ($this->status) {
-            'selesai' => 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30',
-            'menunggu_konfirmasi_warga' => 'bg-amber-500/15 text-amber-300 border-amber-500/30',
-            'revisi' => 'bg-rose-500/15 text-rose-300 border-rose-500/30',
-            'diproses' => 'bg-cyan-500/15 text-cyan-300 border-cyan-500/30',
-            default => 'bg-slate-500/15 text-slate-300 border-slate-500/30',
+            'selesai' => 'bg-emerald-50 text-emerald-800 border-emerald-200',
+            'menunggu_konfirmasi_warga' => 'bg-amber-50 text-amber-800 border-amber-200',
+            'revisi' => 'bg-rose-50 text-rose-800 border-rose-200',
+            'diproses' => 'bg-blue-50 text-[#0F2D52] border-blue-200',
+            default => 'bg-slate-100 text-slate-700 border-slate-200',
         };
     }
 
@@ -179,9 +179,9 @@ class CitizenReport extends Model
     public function priorityBadgeClass(): string
     {
         return match ($this->priority) {
-            'kritikal' => 'bg-rose-500/15 text-rose-300 border-rose-500/30',
-            'tinggi' => 'bg-amber-500/15 text-amber-300 border-amber-500/30',
-            default => 'bg-sky-500/15 text-sky-300 border-sky-500/30',
+            'kritikal' => 'bg-rose-50 text-rose-800 border-rose-200',
+            'tinggi' => 'bg-amber-50 text-amber-800 border-amber-200',
+            default => 'bg-slate-100 text-slate-700 border-slate-200',
         };
     }
 

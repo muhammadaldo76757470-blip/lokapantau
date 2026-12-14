@@ -36,3 +36,10 @@ Dikembangkan untuk **Web Application Competition TECHCOMFEST 2027** (UKM Polytec
 - **Warga Pelapor:** `warga@lokapantau.id` / `password123`
 - **Petugas Instansi (Dinas PU):** `petugas@lokapantau.id` / `password123`
 - **Auditor Inspektorat:** `auditor@lokapantau.id` / `password123`
+- **Administrator Sistem:** `admin@lokapantau.id` / `password123`
+
+### Alur Registrasi
+1. `/daftar` — username, email, password, dan lokasi GPS.
+2. Verifikasi email (mailer `log`; tautan demo tampil di halaman verifikasi).
+3. `/lengkapi-profil` — pilih role; warga wajib mengisi **KK dan NIK**, petugas/auditor wajib mengisi instansi, NIP, unit kerja.
+4. Warga langsung aktif; petugas/auditor menunggu persetujuan admin di `/admin/pendaftar`.

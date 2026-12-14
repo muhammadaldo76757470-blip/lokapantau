@@ -2,12 +2,13 @@
 
 namespace App\Models;
 
+use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
-class User extends Authenticatable
+class User extends Authenticatable implements MustVerifyEmail
 {
     /** @use HasFactory<\Database\Factories\UserFactory> */
     use HasFactory, Notifiable;
@@ -17,12 +18,21 @@ class User extends Authenticatable
      */
     protected $fillable = [
         'name',
+        'username',
         'email',
         'password',
         'nik',
+        'kk',
         'phone',
         'role',
         'agency_name',
+        'nip',
+        'unit_kerja',
+        'latitude',
+        'longitude',
+        'status',
+        'profile_completed_at',
+        'rejection_reason',
         'avatar_color',
     ];
 
@@ -41,6 +51,9 @@ class User extends Authenticatable
     {
         return [
             'email_verified_at' => 'datetime',
+            'profile_completed_at' => 'datetime',
+            'latitude' => 'decimal:7',
+            'longitude' => 'decimal:7',
             'password' => 'hashed',
         ];
     }
@@ -70,6 +83,23 @@ class User extends Authenticatable
         return $this->role === 'warga';
     }
 
+    public function isAdmin(): bool
+    {
+        return $this->role === 'admin';
+    }
+
+    public function hasCompletedProfile(): bool
+    {
+        return $this->profile_completed_at !== null;
+    }
+
+    public function isActiveAccount(): bool
+    {
+        return $this->email_verified_at !== null
+            && $this->hasCompletedProfile()
+            && $this->status === 'active';
+    }
+
     public function isPetugas(): bool
     {
         return $this->role === 'petugas';
@@ -88,6 +118,7 @@ class User extends Authenticatable
     public function roleLabel(): string
     {
         return match ($this->role) {
+            'admin' => 'Administrator Sistem',
             'petugas' => 'Petugas Instansi',
             'auditor' => 'Auditor Inspektorat',
             default => 'Warga Pelapor',

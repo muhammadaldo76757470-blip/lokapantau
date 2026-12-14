@@ -34,6 +34,14 @@ class DashboardController extends Controller
             'overdue' => $allReports->filter(fn (CitizenReport $r) => $r->slaState() === 'overdue')->count(),
         ];
 
+        $pendingApprovals = $user->isAdmin()
+            ? \App\Models\User::query()
+                ->whereIn('role', ['petugas', 'auditor'])
+                ->where('status', 'pending')
+                ->whereNotNull('profile_completed_at')
+                ->count()
+            : 0;
+
         return view('dashboard.index', [
             'user' => $user,
             'chainVerification' => $chainVerification,
@@ -44,6 +52,7 @@ class DashboardController extends Controller
             'priorityQueue' => $priorityQueue,
             'anomalyProjects' => $anomalyProjects,
             'slaMetrics' => $slaMetrics,
+            'pendingApprovals' => $pendingApprovals,
             'recentAuditLogs' => AuditLog::query()->orderByDesc('sequence_number')->take(6)->get(),
         ]);
     }
