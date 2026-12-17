@@ -44,7 +44,7 @@
     <!-- Filter Bar -->
     <form method="GET" action="{{ route('laporan.index') }}" class="editorial-card p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
         <input type="text" name="search" value="{{ request('search') }}" placeholder="Cari kode tiket (LP-2026-...), judul, lokasi..."
-               class="lg:col-span-2 px-3.5 py-2.5 rounded-lg bg-white border border-slate-300 text-sm text-[#14181F] placeholder-slate-400 focus:outline-none focus:border-[#0F2D52]">
+               class="lg:col-span-2 px-3.5 py-2.5 rounded-lg bg-white border border-slate-300 text-sm text-[#14181F] focus:outline-none focus:border-[#0F2D52]">
 
         <select name="status" class="px-3.5 py-2.5 rounded-lg bg-white border border-slate-300 text-sm text-[#14181F] focus:outline-none focus:border-[#0F2D52]">
             <option value="">Semua Status</option>

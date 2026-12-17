@@ -42,7 +42,7 @@
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2 flex flex-wrap items-center justify-between gap-2">
             <div class="flex items-center gap-3">
                 <span class="font-mono text-[11px] text-amber-200 font-semibold">TA 2026 · SDG 16</span>
-                <span class="hidden sm:inline text-slate-300">|</span>
+                <span class="hidden sm:inline text-slate-200/70" aria-hidden="true">|</span>
                 <span class="hidden md:inline text-slate-200">Portal Transparansi Anggaran, Proyek Daerah &amp; Aduan Ber-SLA</span>
             </div>
 
