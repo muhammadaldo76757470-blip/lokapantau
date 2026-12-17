@@ -39,11 +39,17 @@ class ProjectTransparencyController extends Controller
         }
 
         if ($request->boolean('anomaly')) {
-            $query->whereRaw('CAST(financial_progress AS SIGNED) - CAST(physical_progress AS SIGNED) >= 15')
+            $query->whereRaw('(financial_progress - physical_progress) >= ?', [15])
                 ->where('physical_progress', '<', 100);
         }
 
-        $projects = $query->orderByRaw("FIELD(risk_level, 'tinggi', 'sedang', 'rendah')")
+        $projects = $query->orderByRaw(
+            "CASE risk_level
+                WHEN 'tinggi' THEN 1
+                WHEN 'sedang' THEN 2
+                ELSE 3
+            END"
+        )
             ->orderByDesc('budget_allocated')
             ->get();
 
@@ -89,7 +95,7 @@ class ProjectTransparencyController extends Controller
     {
         $project = PublicProject::query()
             ->where('slug', $slug)
-            ->with(['milestones', 'reports.user', 'updater'])
+            ->with(['milestones', 'reports.user', 'updater', 'verifier'])
             ->firstOrFail();
 
         $auditLogs = AuditLog::query()
@@ -110,13 +116,13 @@ class ProjectTransparencyController extends Controller
         AuditChainService $auditService
     ): RedirectResponse {
         $user = Auth::user();
-        if (! $user || ! $user->canManageGovernance()) {
-            abort(403, 'Hanya Petugas Instansi atau Auditor yang dapat memperbarui progres proyek.');
+        if (! $user || ! $user->isPetugas()) {
+            abort(403, 'Hanya Petugas Instansi yang dapat memperbarui progres proyek. Auditor bertugas memverifikasi hasilnya.');
         }
 
         $validated = $request->validate([
             'physical_progress' => ['required', 'integer', 'min:0', 'max:100'],
-            'budget_realized' => ['required', 'integer', 'min:0', 'max:' . $project->budget_allocated],
+            'budget_realized' => ['required', 'integer', 'min:0', 'max:'.$project->budget_allocated],
             'status' => ['required', 'in:perencanaan,berjalan,evaluasi,selesai,bermasalah'],
             'milestone_id' => ['nullable', 'exists:project_milestones,id'],
             'milestone_status' => ['nullable', 'in:terjadwal,berjalan,terverifikasi,tertunda'],
@@ -127,6 +133,7 @@ class ProjectTransparencyController extends Controller
         $oldPhysical = $project->physical_progress;
         $oldRealized = $project->budget_realized;
         $oldStatus = $project->status;
+        $wasVerified = $project->isVerified();
 
         $financialProgress = (int) min(
             100,
@@ -148,6 +155,8 @@ class ProjectTransparencyController extends Controller
             'status' => $validated['status'],
             'risk_level' => $riskLevel,
             'last_updated_by' => $user->id,
+            'verified_by' => null,
+            'verified_at' => null,
         ]);
 
         if (! empty($validated['milestone_id'])) {
@@ -185,11 +194,51 @@ class ProjectTransparencyController extends Controller
                 'status_before' => $oldStatus,
                 'status_after' => $validated['status'],
                 'risk_level' => $riskLevel,
+                'verification_reset' => $wasVerified,
             ]
         );
 
         return redirect()
             ->route('proyek.show', $project->slug)
             ->with('success', 'Progres proyek & realisasi anggaran diperbarui dan dicatat permanen ke rantai audit SHA-256.');
+    }
+
+    public function verify(
+        Request $request,
+        PublicProject $project,
+        AuditChainService $auditService
+    ): RedirectResponse {
+        $user = Auth::user();
+        if (! $user || ! $user->isAuditor()) {
+            abort(403, 'Hanya Auditor Inspektorat yang dapat mengesahkan progres proyek.');
+        }
+
+        $validated = $request->validate([
+            'verification_note' => ['required', 'string', 'min:5', 'max:500'],
+        ]);
+
+        $project->update([
+            'verified_by' => $user->id,
+            'verified_at' => now(),
+        ]);
+
+        $auditService->record(
+            $user,
+            'PROJECT_VERIFIED',
+            'PublicProject',
+            $project->project_code,
+            $validated['verification_note'],
+            [
+                'project_code' => $project->project_code,
+                'physical_progress' => $project->physical_progress,
+                'financial_progress' => $project->financial_progress,
+                'verified_by' => $user->name,
+                'verified_at' => $project->verified_at?->toIso8601String(),
+            ]
+        );
+
+        return redirect()
+            ->route('proyek.show', $project->slug)
+            ->with('success', 'Progres proyek telah diverifikasi oleh Auditor dan dikunci ke rantai audit SHA-256.');
     }
 }

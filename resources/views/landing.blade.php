@@ -1,6 +1,7 @@
 @extends('layouts.app')
 
 @section('title', 'LOKAPANTAU | Portal Transparansi Anggaran, SLA Publik & Audit Terbuka')
+@section('description', 'Pantau realisasi anggaran proyek publik, aduan warga berbasis SLA, verifikasi dua arah, dan catatan audit SHA-256 yang dapat diverifikasi publik.')
 
 @section('content')
     <!-- Editorial Masthead Hero -->
@@ -172,7 +173,7 @@
                         <a href="{{ route('proyek.show', $project->slug) }}" class="editorial-card editorial-card-hover overflow-hidden flex flex-col justify-between">
                             @if ($project->thumbnailUrl())
                                 <div class="relative h-48 w-full bg-slate-200 overflow-hidden border-b border-[#E2DFD7]">
-                                    <img src="{{ $project->thumbnailUrl() }}" alt="{{ $project->title }}" class="w-full h-full object-cover">
+                                    <img src="{{ $project->thumbnailUrl() }}" alt="{{ $project->title }}" width="1376" height="768" loading="lazy" decoding="async" class="w-full h-full object-cover">
                                     <div class="absolute top-3 left-3 right-3 flex items-center justify-between gap-2 text-[11px]">
                                         <span class="px-2 py-0.5 rounded bg-white/95 border border-[#D6D3C9] font-mono font-semibold text-[#14181F]">{{ $project->project_code }}</span>
                                         <span class="px-2 py-0.5 rounded border font-semibold {{ $project->statusBadgeClass() }}">{{ $project->statusLabel() }}</span>
@@ -268,7 +269,7 @@
                                     <span class="font-mono font-bold text-[#0F2D52]">BLOK #{{ $block->sequence_number }}</span>
                                     <span class="px-2 py-0.5 rounded border font-medium {{ $block->actionBadgeClass() }}">{{ $block->actionLabel() }}</span>
                                 </div>
-                                <p class="text-xs text-[#14181F] leading-relaxed">{{ $block->summary }}</p>
+                                <p class="text-[11px] text-slate-500">Ringkasan rinci hanya tersedia untuk staf berwenang di halaman ledger.</p>
                                 <div class="text-[11px] font-mono text-slate-500 flex items-center justify-between gap-2 pt-1">
                                     <span>{{ $block->entity_code }}</span>
                                     <span>{{ $block->shortHash() }}</span>

@@ -152,7 +152,7 @@
                         </form>
                     @else
                         <div class="p-4 rounded-lg bg-white border border-[#E2DFD7] text-xs text-slate-700">
-                            Konfirmasi penutupan tiket ini hanya dapat dilakukan oleh akun warga pelapor (<strong>{{ $report->user->name }}</strong>).
+                            Konfirmasi penutupan tiket ini hanya dapat dilakukan oleh akun warga pelapor (<strong>{{ $report->reporterDisplayName() }}</strong>).
                             @if (!auth()->check() || auth()->user()->role !== 'warga')
                                 Gunakan tombol <strong>"Ganti Peran Demo: Warga"</strong> di bilah paling atas untuk langsung menguji fitur Citizen Sign-Off.
                             @endif
@@ -161,7 +161,7 @@
                 </div>
             @endif
 
-            @if (auth()->check() && auth()->user()->canManageGovernance() && $report->status !== 'selesai')
+            @if (auth()->check() && auth()->user()->canManageGovernance() && $report->awaitingOfficerAction())
                 <div class="editorial-card p-6 border-2 border-[#0F2D52]/25 space-y-4">
                     <div>
                         <span class="text-xs font-mono uppercase tracking-wider text-[#0F2D52] font-bold">Tindak Lanjut {{ auth()->user()->roleLabel() }}</span>
@@ -172,8 +172,12 @@
                         <div>
                             <label class="block text-xs font-semibold text-slate-700 mb-1">Aksi Penanganan</label>
                             <select name="action" class="w-full px-3.5 py-2.5 rounded-lg bg-white border border-slate-300 text-sm text-[#14181F]">
-                                <option value="proses" @selected($report->status === 'menunggu_verifikasi')>Mulai / Lanjutkan Penanganan (Status: Sedang Ditangani)</option>
-                                <option value="selesaikan_untuk_konfirmasi" @selected(in_array($report->status, ['diproses', 'revisi']))>Tandai Selesai &amp; Minta Konfirmasi Warga</option>
+                                @if ($report->status === 'menunggu_verifikasi')
+                                    <option value="proses" selected>Mulai Penanganan (Status: Sedang Ditangani)</option>
+                                @elseif (in_array($report->status, ['diproses', 'revisi'], true))
+                                    <option value="diproses" disabled>Sudah Dalam Penanganan (Status: Sedang Ditangani)</option>
+                                    <option value="selesaikan_untuk_konfirmasi" selected>Tandai Selesai &amp; Minta Konfirmasi Warga</option>
+                                @endif
                             </select>
                         </div>
                         <div>
@@ -257,7 +261,9 @@
             <div class="editorial-card p-6 space-y-4">
                 <div class="flex items-center justify-between gap-2">
                     <h2 class="font-serif text-xl font-bold text-[#14181F]">Rantai Audit Tiket (SHA-256)</h2>
-                    <a href="{{ route('audit.index', ['search' => $report->ticket_code]) }}" class="text-xs font-semibold text-[#0F2D52] hover:underline">Lihat Ledger</a>
+                    @if (auth()->check() && auth()->user()->canAccessAuditLedger())
+                        <a href="{{ route('audit.index', ['search' => $report->ticket_code]) }}" class="text-xs font-semibold text-[#0F2D52] hover:underline">Lihat Ledger</a>
+                    @endif
                 </div>
                 <div class="space-y-3">
                     @foreach ($auditLogs as $log)

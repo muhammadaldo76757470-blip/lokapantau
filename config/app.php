@@ -99,6 +99,21 @@ return [
 
     'key' => env('APP_KEY'),
 
+    /*
+    |--------------------------------------------------------------------------
+    | Demo Login (1-Click Role Switcher)
+    |--------------------------------------------------------------------------
+    |
+    | Hanya aktif pada environment lokal/pengujian secara default agar
+    | tidak menjadi pintu belakang saat aplikasi di-deploy ke produksi.
+    |
+    */
+
+    'demo_login' => (bool) env(
+        'APP_DEMO_LOGIN',
+        in_array(env('APP_ENV', 'production'), ['local', 'testing'], true)
+    ),
+
     'previous_keys' => [
         ...array_filter(
             explode(',', env('APP_PREVIOUS_KEYS', ''))

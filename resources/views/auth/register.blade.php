@@ -13,6 +13,11 @@
             locate() {
                 this.locating = true;
                 this.gpsError = '';
+                if (!navigator.geolocation) {
+                    this.gpsError = 'Browser tidak mendukung GPS. Gunakan tombol "Gunakan Lokasi Default" untuk melanjutkan.';
+                    this.locating = false;
+                    return;
+                }
                 navigator.geolocation.getCurrentPosition(
                     (pos) => {
                         this.lat = pos.coords.latitude.toFixed(7);
@@ -20,11 +25,16 @@
                         this.locating = false;
                     },
                     () => {
-                        this.gpsError = 'Izin lokasi ditolak. Aktifkan GPS/izin lokasi browser lalu coba lagi.';
+                        this.gpsError = 'Izin lokasi ditolak. Aktifkan izin lokasi browser, atau gunakan tombol "Gunakan Lokasi Default" (Titik Semarang).';
                         this.locating = false;
                     },
                     { enableHighAccuracy: true, timeout: 10000 }
                 );
+            },
+            useDefaultLocation() {
+                this.lat = '-6.9932000';
+                this.lng = '110.4203000';
+                this.gpsError = '';
             }
          }">
         <div>
@@ -65,11 +75,18 @@
                         <div class="text-sm font-semibold text-[#14181F]">Lokasi / GPS</div>
                         <div class="text-xs text-slate-600">Diperlukan untuk verifikasi wilayah laporan.</div>
                     </div>
-                    <button type="button" @click="locate()" :disabled="locating"
-                            class="inline-flex min-h-11 shrink-0 items-center whitespace-nowrap px-3 py-2 rounded-lg bg-[#0F2D52] text-white text-xs font-semibold hover:bg-[#163D6E] disabled:opacity-50 cursor-pointer">
-                        <span x-text="locating ? 'Mendeteksi...' : 'Gunakan Lokasi Saya'"></span>
-                    </button>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button type="button" @click="locate()" :disabled="locating"
+                                class="inline-flex min-h-11 shrink-0 items-center whitespace-nowrap px-3 py-2 rounded-lg bg-[#0F2D52] text-white text-xs font-semibold hover:bg-[#163D6E] disabled:opacity-50 cursor-pointer">
+                            <span x-text="locating ? 'Mendeteksi...' : 'Gunakan Lokasi Saya'"></span>
+                        </button>
+                        <button type="button" @click="useDefaultLocation()"
+                                class="inline-flex min-h-11 shrink-0 items-center whitespace-nowrap px-3 py-2 rounded-lg bg-white border border-[#D6D3C9] text-[#14181F] text-xs font-semibold hover:border-[#0F2D52] cursor-pointer">
+                            Gunakan Lokasi Default
+                        </button>
+                    </div>
                 </div>
+                <p class="text-[11px] text-slate-500">Tidak ada akses GPS? Tombol lokasi default mengisi titik pusat Kota Semarang agar pendaftaran tetap bisa diuji.</p>
                 <div class="grid grid-cols-2 gap-3">
                     <input type="text" name="latitude" x-model="lat" readonly required placeholder="Latitude"
                            class="w-full px-3 py-2 rounded-lg bg-white border border-slate-300 text-xs font-mono">

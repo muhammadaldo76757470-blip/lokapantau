@@ -37,6 +37,7 @@ class RegistrationApprovalController extends Controller
     public function approve(Request $request, User $user, AuditChainService $auditService): RedirectResponse
     {
         abort_unless(in_array($user->role, ['petugas', 'auditor'], true), 422);
+        abort_unless(in_array($user->status, ['pending', 'rejected'], true), 422, 'Akun sudah aktif atau tidak dapat disetujui.');
 
         $oldStatus = $user->status;
 
@@ -69,6 +70,7 @@ class RegistrationApprovalController extends Controller
     public function reject(Request $request, User $user, AuditChainService $auditService): RedirectResponse
     {
         abort_unless(in_array($user->role, ['petugas', 'auditor'], true), 422);
+        abort_unless(in_array($user->status, ['pending', 'rejected'], true), 422, 'Akun sudah aktif atau tidak dapat ditolak.');
 
         $validated = $request->validate([
             'rejection_reason' => ['required', 'string', 'max:500'],

@@ -7,12 +7,16 @@ use App\Models\CitizenReport;
 use App\Models\PublicProject;
 use App\Models\ReportUpvote;
 use App\Services\AuditChainService;
+use App\Services\ImageSanitizer;
 use Carbon\Carbon;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
+use RuntimeException;
 
 class CitizenReportController extends Controller
 {
@@ -66,21 +70,21 @@ class CitizenReportController extends Controller
             }
         }
 
-        $reports = $query->orderByRaw("FIELD(status, 'revisi', 'menunggu_konfirmasi_warga', 'menunggu_verifikasi', 'diproses', 'selesai')")
+        $reports = $query->orderByRaw(
+            "CASE status
+                WHEN 'revisi' THEN 1
+                WHEN 'menunggu_konfirmasi_warga' THEN 2
+                WHEN 'menunggu_verifikasi' THEN 3
+                WHEN 'diproses' THEN 4
+                ELSE 5
+            END"
+        )
             ->orderBy('sla_deadline')
             ->get();
 
-        $allReports = CitizenReport::all();
-
         return view('reports.index', [
             'reports' => $reports,
-            'summary' => [
-                'total' => $allReports->count(),
-                'on_track' => $allReports->filter(fn (CitizenReport $r) => $r->slaState() === 'on_track')->count(),
-                'warning' => $allReports->filter(fn (CitizenReport $r) => $r->slaState() === 'warning')->count(),
-                'overdue' => $allReports->filter(fn (CitizenReport $r) => $r->slaState() === 'overdue')->count(),
-                'awaiting_signoff' => $allReports->where('status', 'menunggu_konfirmasi_warga')->count(),
-            ],
+            'summary' => CitizenReport::summaryMetrics($now),
         ]);
     }
 
@@ -92,8 +96,11 @@ class CitizenReportController extends Controller
         ]);
     }
 
-    public function store(Request $request, AuditChainService $auditService): RedirectResponse
-    {
+    public function store(
+        Request $request,
+        AuditChainService $auditService,
+        ImageSanitizer $imageSanitizer
+    ): RedirectResponse {
         $validated = $request->validate([
             'title' => ['required', 'string', 'min:8', 'max:160'],
             'category' => ['required', 'string', 'max:80'],
@@ -101,7 +108,7 @@ class CitizenReportController extends Controller
             'public_project_id' => ['nullable', 'exists:public_projects,id'],
             'location' => ['required', 'string', 'min:5', 'max:180'],
             'description' => ['required', 'string', 'min:20', 'max:2000'],
-            'evidence_image' => ['nullable', 'image', 'max:3072'],
+            'evidence_image' => ['nullable', 'file', 'mimes:jpeg,jpg,png,webp', 'max:3072'],
             'is_anonymous' => ['nullable', 'boolean'],
         ]);
 
@@ -111,60 +118,73 @@ class CitizenReportController extends Controller
 
         $evidencePath = null;
         if ($request->hasFile('evidence_image')) {
-            $evidencePath = $request->file('evidence_image')->store('reports/evidence', 'public');
+            try {
+                $evidencePath = $imageSanitizer->store($request->file('evidence_image'), 'reports/evidence');
+            } catch (RuntimeException) {
+                throw ValidationException::withMessages([
+                    'evidence_image' => 'Gambar bukti tidak dapat diproses. Gunakan foto JPG, PNG, atau WEBP.',
+                ]);
+            }
         }
 
-        $nextNumber = (CitizenReport::max('id') ?? 0) + 101;
-        $ticketCode = 'LP-2026-' . str_pad((string) $nextNumber, 4, '0', STR_PAD_LEFT);
-        while (CitizenReport::where('ticket_code', $ticketCode)->exists()) {
-            $nextNumber++;
-            $ticketCode = 'LP-2026-' . str_pad((string) $nextNumber, 4, '0', STR_PAD_LEFT);
-        }
-
-        $defaultOfficer = \App\Models\User::query()->where('role', 'petugas')->first();
-
-        $report = CitizenReport::create([
-            'ticket_code' => $ticketCode,
-            'user_id' => $user->id,
-            'public_project_id' => $validated['public_project_id'] ?? null,
-            'assigned_officer_id' => $defaultOfficer?->id,
-            'title' => $validated['title'],
-            'category' => $validated['category'],
-            'priority' => $validated['priority'],
-            'location' => $validated['location'],
-            'description' => $validated['description'],
-            'evidence_image' => $evidencePath,
-            'status' => 'menunggu_verifikasi',
-            'sla_hours' => $slaHours,
-            'sla_deadline' => $now->copy()->addHours($slaHours),
-            'upvotes_count' => 1,
-            'is_anonymous' => $request->boolean('is_anonymous'),
-        ]);
-
-        ReportUpvote::create([
-            'citizen_report_id' => $report->id,
-            'user_id' => $user->id,
-        ]);
-
-        $auditService->record(
-            $user,
-            'REPORT_SUBMITTED',
-            'CitizenReport',
-            $report->ticket_code,
-            "Laporan warga baru [{$report->ticket_code}] dengan target SLA {$slaHours} jam.",
-            [
-                'ticket_code' => $report->ticket_code,
-                'priority' => $report->priority,
+        $report = DB::transaction(function () use ($user, $validated, $evidencePath, $slaHours, $now, $auditService) {
+            $report = CitizenReport::create([
+                'ticket_code' => 'TMP-'.Str::ulid(),
+                'user_id' => $user->id,
+                'public_project_id' => $validated['public_project_id'] ?? null,
+                'assigned_officer_id' => null,
+                'title' => $validated['title'],
+                'category' => $validated['category'],
+                'priority' => $validated['priority'],
+                'location' => $validated['location'],
+                'description' => $validated['description'],
+                'evidence_image' => $evidencePath,
+                'status' => 'menunggu_verifikasi',
                 'sla_hours' => $slaHours,
-                'sla_deadline' => $report->sla_deadline->toIso8601String(),
-                'public_project_id' => $report->public_project_id,
-                'is_anonymous' => $report->is_anonymous,
-            ]
-        );
+                'sla_deadline' => $now->copy()->addHours($slaHours),
+                'upvotes_count' => 0,
+                'is_anonymous' => $validated['is_anonymous'] ?? false,
+            ]);
+
+            $report->update([
+                'ticket_code' => $this->generateTicketCode($report->id, $now),
+            ]);
+
+            $auditService->record(
+                $user,
+                'REPORT_SUBMITTED',
+                'CitizenReport',
+                $report->ticket_code,
+                "Laporan warga baru [{$report->ticket_code}] dengan target SLA {$slaHours} jam.",
+                [
+                    'ticket_code' => $report->ticket_code,
+                    'priority' => $report->priority,
+                    'sla_hours' => $slaHours,
+                    'sla_deadline' => $report->sla_deadline->toIso8601String(),
+                    'public_project_id' => $report->public_project_id,
+                    'is_anonymous' => $report->is_anonymous,
+                ]
+            );
+
+            return $report;
+        });
 
         return redirect()
             ->route('laporan.show', $report->ticket_code)
             ->with('success', "Tiket {$report->ticket_code} berhasil dibuat! Target SLA {$slaHours} jam telah dikunci di rantai audit.");
+    }
+
+    private function generateTicketCode(int $reportId, Carbon $now): string
+    {
+        $number = $reportId + 100;
+
+        do {
+            $code = 'LP-'.$now->year.'-'.str_pad((string) $number, 4, '0', STR_PAD_LEFT);
+            $exists = CitizenReport::query()->where('ticket_code', $code)->exists();
+            $number++;
+        } while ($exists);
+
+        return $code;
     }
 
     public function show(string $ticketCode): View
@@ -190,6 +210,10 @@ class CitizenReportController extends Controller
     public function upvote(CitizenReport $report): RedirectResponse
     {
         $user = Auth::user();
+
+        if ($report->user_id === $user->id) {
+            return back()->with('error', 'Pelapor tidak dapat mendukung laporannya sendiri.');
+        }
 
         DB::transaction(function () use ($report, $user) {
             $existing = ReportUpvote::query()
@@ -217,7 +241,8 @@ class CitizenReportController extends Controller
     public function officerAction(
         Request $request,
         CitizenReport $report,
-        AuditChainService $auditService
+        AuditChainService $auditService,
+        ImageSanitizer $imageSanitizer
     ): RedirectResponse {
         $user = Auth::user();
         if (! $user || ! $user->canManageGovernance()) {
@@ -227,47 +252,71 @@ class CitizenReportController extends Controller
         $validated = $request->validate([
             'action' => ['required', 'in:proses,selesaikan_untuk_konfirmasi'],
             'resolution_note' => ['required', 'string', 'min:8', 'max:1200'],
-            'resolution_image' => ['nullable', 'image', 'max:3072'],
+            'resolution_image' => ['nullable', 'file', 'mimes:jpeg,jpg,png,webp', 'max:3072'],
         ]);
 
         $oldStatus = $report->status;
-        $resolutionPath = $report->resolution_image;
-
-        if ($request->hasFile('resolution_image')) {
-            $resolutionPath = $request->file('resolution_image')->store('reports/resolution', 'public');
-        }
-
         $newStatus = $validated['action'] === 'selesaikan_untuk_konfirmasi'
             ? 'menunggu_konfirmasi_warga'
             : 'diproses';
 
-        $report->update([
-            'assigned_officer_id' => $user->id,
-            'status' => $newStatus,
-            'resolution_note' => $validated['resolution_note'],
-            'resolution_image' => $resolutionPath,
-            'responded_at' => $report->responded_at ?? now(),
-            'resolved_at' => $newStatus === 'menunggu_konfirmasi_warga' ? now() : $report->resolved_at,
-        ]);
+        if (! $report->canTransitionTo($newStatus)) {
+            throw ValidationException::withMessages([
+                'action' => "Aksi tidak diizinkan dari status saat ini ({$report->statusLabel()}).",
+            ]);
+        }
+
+        $resolutionPath = $report->resolution_image;
+
+        if ($request->hasFile('resolution_image')) {
+            try {
+                $resolutionPath = $imageSanitizer->store($request->file('resolution_image'), 'reports/resolution');
+            } catch (RuntimeException) {
+                throw ValidationException::withMessages([
+                    'resolution_image' => 'Gambar bukti penyelesaian tidak dapat diproses. Gunakan foto JPG, PNG, atau WEBP.',
+                ]);
+            }
+        }
 
         $summary = $newStatus === 'menunggu_konfirmasi_warga'
             ? "Petugas menyelesaikan penanganan {$report->ticket_code}; menunggu verifikasi dua arah warga."
             : "Petugas memulai penanganan lapangan untuk tiket {$report->ticket_code}.";
 
-        $auditService->record(
+        DB::transaction(function () use (
+            $report,
             $user,
-            'REPORT_STATUS_CHANGED',
-            'CitizenReport',
-            $report->ticket_code,
+            $oldStatus,
+            $newStatus,
+            $validated,
+            $resolutionPath,
             $summary,
-            [
-                'ticket_code' => $report->ticket_code,
-                'status_before' => $oldStatus,
-                'status_after' => $newStatus,
-                'officer' => $user->name,
-                'has_resolution_image' => (bool) $resolutionPath,
-            ]
-        );
+            $auditService
+        ) {
+            $report->update([
+                'assigned_officer_id' => $user->id,
+                'status' => $newStatus,
+                'resolution_note' => $validated['resolution_note'],
+                'resolution_image' => $resolutionPath,
+                'responded_at' => $report->responded_at ?? now(),
+                'resolved_at' => $newStatus === 'menunggu_konfirmasi_warga' ? now() : $report->resolved_at,
+                'sla_reminded_at' => null,
+            ]);
+
+            $auditService->record(
+                $user,
+                'REPORT_STATUS_CHANGED',
+                'CitizenReport',
+                $report->ticket_code,
+                $summary,
+                [
+                    'ticket_code' => $report->ticket_code,
+                    'status_before' => $oldStatus,
+                    'status_after' => $newStatus,
+                    'officer' => $user->name,
+                    'has_resolution_image' => (bool) $resolutionPath,
+                ]
+            );
+        });
 
         return redirect()
             ->route('laporan.show', $report->ticket_code)
@@ -280,12 +329,8 @@ class CitizenReportController extends Controller
         AuditChainService $auditService
     ): RedirectResponse {
         $user = Auth::user();
-        if (! $user || $report->user_id !== $user->id) {
+        if (! ($request->user()?->id === $report->user_id)) {
             abort(403, 'Hanya warga pelapor pemilik tiket yang dapat melakukan konfirmasi hasil.');
-        }
-
-        if ($report->status !== 'menunggu_konfirmasi_warga') {
-            return back()->with('error', 'Tiket ini belum berada pada tahap verifikasi warga.');
         }
 
         $validated = $request->validate([
@@ -296,12 +341,18 @@ class CitizenReportController extends Controller
 
         $oldStatus = $report->status;
         $approved = $validated['decision'] === 'setuju';
+        $newStatus = $approved ? 'selesai' : 'revisi';
+
+        if (! $report->canTransitionTo($newStatus)) {
+            return back()->with('error', 'Tiket ini belum berada pada tahap verifikasi warga.');
+        }
 
         $report->update([
-            'status' => $approved ? 'selesai' : 'revisi',
+            'status' => $newStatus,
             'citizen_rating' => $approved ? ($validated['citizen_rating'] ?? 5) : null,
             'citizen_feedback' => $validated['citizen_feedback'],
             'closed_at' => $approved ? now() : null,
+            'sla_reminded_at' => null,
         ]);
 
         $summary = $approved

@@ -1,10 +1,3 @@
-/* Hallmark · checked: 2026-12-10 · genre: editorial (inferred)
- * floor: 0 FAIL · fixed: 26a, 40, 49a, 72, 75, F19, F26 · structural: 58 printed
- * built: the project · redesign: polish · v2.0.0 */
-
-/* Hallmark · dropped _token=… · CSRF token values regenerate per session and are not page content */
-/* Hallmark · reworded "15:10" to "runtime WIB clock" · a generated timestamp, not page copy */
-
 @import 'tailwindcss';
 
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
@@ -17,11 +10,10 @@
     --font-sans: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
     --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
-    /* Contrast repairs: slate-500 was 4.45:1 on the cream paper, slate-300 1.49:1 as a field edge. */
+    /* Kontras teks sekunder dan garis kolom pada latar krem. */
     --color-slate-500: #525b69;
     --color-slate-300: #7c8698;
 
-    /* Three running weights, not five: 400, 600, 700. */
     --font-weight-medium: 600;
     --font-weight-extrabold: 700;
 }

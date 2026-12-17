@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Database\Factories\UserFactory;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -10,7 +11,7 @@ use Illuminate\Notifications\Notifiable;
 
 class User extends Authenticatable implements MustVerifyEmail
 {
-    /** @use HasFactory<\Database\Factories\UserFactory> */
+    /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable;
 
     /**
@@ -55,24 +56,31 @@ class User extends Authenticatable implements MustVerifyEmail
             'latitude' => 'decimal:7',
             'longitude' => 'decimal:7',
             'password' => 'hashed',
+            'nik' => 'encrypted',
+            'kk' => 'encrypted',
+            'nip' => 'encrypted',
         ];
     }
 
+    /** @return HasMany<CitizenReport, $this> */
     public function reports(): HasMany
     {
         return $this->hasMany(CitizenReport::class, 'user_id');
     }
 
+    /** @return HasMany<CitizenReport, $this> */
     public function assignedReports(): HasMany
     {
         return $this->hasMany(CitizenReport::class, 'assigned_officer_id');
     }
 
+    /** @return HasMany<AuditLog, $this> */
     public function auditLogs(): HasMany
     {
         return $this->hasMany(AuditLog::class, 'actor_id');
     }
 
+    /** @return HasMany<ReportUpvote, $this> */
     public function upvotes(): HasMany
     {
         return $this->hasMany(ReportUpvote::class, 'user_id');
@@ -115,6 +123,11 @@ class User extends Authenticatable implements MustVerifyEmail
         return in_array($this->role, ['petugas', 'auditor'], true);
     }
 
+    public function canAccessAuditLedger(): bool
+    {
+        return $this->isAdmin() || $this->canManageGovernance();
+    }
+
     public function roleLabel(): string
     {
         return match ($this->role) {
@@ -131,6 +144,6 @@ class User extends Authenticatable implements MustVerifyEmail
             return 'Terverifikasi';
         }
 
-        return substr($this->nik, 0, 4) . str_repeat('*', max(4, strlen($this->nik) - 8)) . substr($this->nik, -4);
+        return substr($this->nik, 0, 4).str_repeat('*', max(4, strlen($this->nik) - 8)).substr($this->nik, -4);
     }
 }

@@ -2,7 +2,6 @@
 
 namespace Database\Seeders;
 
-use App\Models\AuditLog;
 use App\Models\CitizenReport;
 use App\Models\ProjectMilestone;
 use App\Models\PublicProject;
@@ -149,7 +148,7 @@ class DatabaseSeeder extends Seeder
                 'start_date' => '2026-06-15',
                 'target_end_date' => '2026-12-15',
                 'description' => 'Normalisasi saluran primer sepanjang 2,4 km serta pemasangan 2 unit pompa banjir berkapasitas 1.500 liter/detik untuk mengatasi genangan rob dan hujan ekstrem di koridor Kaligawe.',
-                'thumbnail_image' => 'images/projects/kaligawe-drainase.png',
+                'thumbnail_image' => 'images/projects/kaligawe-drainase.webp',
                 'milestones' => [
                     ['1', 'Pembebasan Lahan & Pengukuran Hidrologi', 20, 20, 970_000_000, 'terverifikasi', 'Berita acara survei dan pematokan koordinat selesai 100%.'],
                     ['2', 'Pemasangan Box Culvert Sektor A (1,2 km)', 50, 50, 1_455_000_000, 'terverifikasi', 'Uji tekan beton K-350 lulus verifikasi pengawas teknis.'],
@@ -177,7 +176,7 @@ class DatabaseSeeder extends Seeder
                 'start_date' => '2026-07-01',
                 'target_end_date' => '2026-12-20',
                 'description' => 'Pelapisan aspal AC-WC sepanjang 3,1 km dilengkapi jalur pemandu difabel (guiding block), grill penutup saluran baja, dan ramp akses halte BRT.',
-                'thumbnail_image' => 'images/projects/tembalang-trotoar.png',
+                'thumbnail_image' => 'images/projects/tembalang-trotoar.webp',
                 'milestones' => [
                     ['1', 'Rekayasa Lalu Lintas & Pengupasan Aspal Lama', 25, 25, 640_000_000, 'terverifikasi', 'Seluruh segmen pengupasan rampung tepat jadwal.'],
                     ['2', 'Pemasangan Kanstin, Guiding Block & Saluran Tepi', 55, 55, 960_000_000, 'terverifikasi', 'Jalur difabel terpasang pada kedua sisi koridor kampus.'],
@@ -205,7 +204,7 @@ class DatabaseSeeder extends Seeder
                 'start_date' => '2026-04-10',
                 'target_end_date' => '2026-10-30',
                 'description' => 'Renovasi ruang tunggu berstandar ventilasi sehat, ruang laktasi, dan implementasi sistem antrean digital terintegrasi BPJS Kesehatan.',
-                'thumbnail_image' => 'images/projects/bulusan-puskesmas.png',
+                'thumbnail_image' => 'images/projects/bulusan-puskesmas.webp',
                 'milestones' => [
                     ['1', 'Renovasi Struktur Atap & Ruang Pelayanan Umum', 35, 35, 612_500_000, 'terverifikasi', 'Struktur baja ringan & plafon anti-jamur terpasang.'],
                     ['2', 'Instalasi Ruang Tunggu Ramah Lansia & Disabilitas', 70, 70, 612_500_000, 'terverifikasi', 'Akses kursi roda dan toilet khusus lolos uji.'],
@@ -233,7 +232,7 @@ class DatabaseSeeder extends Seeder
                 'start_date' => '2026-06-20',
                 'target_end_date' => '2026-12-10',
                 'description' => 'Pengadaan dan pemasangan 120 tiang Penerangan Jalan Umum tenaga surya ber-sensor IoT untuk keamanan jalur nelayan dan kawasan pesisir Tambaklorok.',
-                'thumbnail_image' => 'images/projects/tambaklorok-pju.png',
+                'thumbnail_image' => 'images/projects/tambaklorok-pju.webp',
                 'milestones' => [
                     ['1', 'Pengecoran Pondasi Tiang 120 Titik', 30, 30, 600_000_000, 'terverifikasi', 'Pondasi beton seluruh titik telah mengeras sesuai spesifikasi.'],
                     ['2', 'Pengadaan Unit Baterai LiFePO4 & Panel Surya', 60, 52, 1_320_000_000, 'tertunda', 'Pembayaran termin peralatan mencapai 80%, namun 12 unit baterai gagal lolos uji ketahanan salt-spray.'],
@@ -261,7 +260,7 @@ class DatabaseSeeder extends Seeder
                 'start_date' => '2026-07-15',
                 'target_end_date' => '2026-12-28',
                 'description' => 'Rehabilitasi 8 ruang kelas tahan gempa, pembaruan instalasi kelistrikan laboratorium komputer, dan penataan area drop-off siswa agar tidak menimbulkan kemacetan.',
-                'thumbnail_image' => 'images/projects/semarang-timur-sekolah.png',
+                'thumbnail_image' => 'images/projects/semarang-timur-sekolah.webp',
                 'milestones' => [
                     ['1', 'Pembongkaran Plafon Lapuk & Perkuatan Kolom', 25, 25, 737_500_000, 'terverifikasi', 'Struktur kolom tambahan selesai diverifikasi konsultan.'],
                     ['2', 'Pemasangan Rangka Atap & Instalasi Listrik Lab', 60, 61, 1_150_500_000, 'berjalan', 'Jaringan kelistrikan lab selesai 100%, pengerjaan keramik kelas berjalan.'],
@@ -289,7 +288,7 @@ class DatabaseSeeder extends Seeder
                 'start_date' => '2026-08-01',
                 'target_end_date' => '2026-12-24',
                 'description' => 'Revitalisasi 48 lapak kuliner higienis lengkap dengan Instalasi Pengolahan Air Limbah (IPAL) terpadu dan papan informasi retribusi pasar transparan berbasis QR.',
-                'thumbnail_image' => 'images/projects/pedurungan-pasar.png',
+                'thumbnail_image' => 'images/projects/pedurungan-pasar.webp',
                 'milestones' => [
                     ['1', 'Pembangunan Bak Penampungan IPAL Blok A-C', 30, 30, 570_000_000, 'terverifikasi', 'Uji kedap air kolam IPAL dinyatakan lulus.'],
                     ['2', 'Konstruksi Atap Canopy & Meja Keramik Lapak', 60, 57, 570_000_000, 'berjalan', '40 dari 48 lapak telah terpasang keramik dan keran air bersih.'],
@@ -495,7 +494,7 @@ class DatabaseSeeder extends Seeder
         ];
 
         foreach ($reportsData as $rData) {
-            $upvoters = $rData['upvotes'];
+            $upvoters = collect($rData['upvotes'])->reject(fn ($u) => $u->id === $rData['user']->id)->values();
             $reporter = $rData['user'];
             $project = $rData['project'];
             $officer = $rData['officer'];
@@ -579,5 +578,8 @@ class DatabaseSeeder extends Seeder
             ],
             $now->copy()->subDays(3)
         );
+
+        // Pastikan jangkar eksternal tersedia sejak data awal dibuat.
+        $auditService->anchorChain();
     }
 }

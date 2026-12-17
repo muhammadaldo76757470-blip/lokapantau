@@ -30,6 +30,8 @@ class PublicProject extends Model
         'description',
         'thumbnail_image',
         'last_updated_by',
+        'verified_by',
+        'verified_at',
     ];
 
     protected function casts(): array
@@ -44,22 +46,37 @@ class PublicProject extends Model
             'financial_progress' => 'integer',
             'start_date' => 'date',
             'target_end_date' => 'date',
+            'verified_at' => 'datetime',
         ];
     }
 
+    /** @return HasMany<ProjectMilestone, $this> */
     public function milestones(): HasMany
     {
         return $this->hasMany(ProjectMilestone::class)->orderBy('stage_number');
     }
 
+    /** @return HasMany<CitizenReport, $this> */
     public function reports(): HasMany
     {
         return $this->hasMany(CitizenReport::class)->latest();
     }
 
+    /** @return BelongsTo<User, $this> */
     public function updater(): BelongsTo
     {
         return $this->belongsTo(User::class, 'last_updated_by');
+    }
+
+    /** @return BelongsTo<User, $this> */
+    public function verifier(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'verified_by');
+    }
+
+    public function isVerified(): bool
+    {
+        return $this->verified_by !== null && $this->verified_at !== null;
     }
 
     /**
@@ -83,16 +100,16 @@ class PublicProject extends Model
 
     public static function formatRupiah(int $amount): string
     {
-        return 'Rp ' . number_format($amount, 0, ',', '.');
+        return 'Rp '.number_format($amount, 0, ',', '.');
     }
 
     public static function formatCompactRupiah(int $amount): string
     {
         if ($amount >= 1_000_000_000) {
-            return 'Rp ' . number_format($amount / 1_000_000_000, 2, ',', '.') . ' M';
+            return 'Rp '.number_format($amount / 1_000_000_000, 2, ',', '.').' M';
         }
         if ($amount >= 1_000_000) {
-            return 'Rp ' . number_format($amount / 1_000_000, 1, ',', '.') . ' Jt';
+            return 'Rp '.number_format($amount / 1_000_000, 1, ',', '.').' Jt';
         }
 
         return self::formatRupiah($amount);
@@ -101,12 +118,11 @@ class PublicProject extends Model
     public function statusLabel(): string
     {
         return match ($this->status) {
+            'bermasalah' => 'Perlu Atensi',
             'perencanaan' => 'Perencanaan',
             'berjalan' => 'Sedang Berjalan',
             'evaluasi' => 'Evaluasi Teknis',
             'selesai' => 'Selesai 100%',
-            'bermasalah' => 'Perlu Atensi',
-            default => ucfirst($this->status),
         };
     }
 

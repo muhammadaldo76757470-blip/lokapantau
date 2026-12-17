@@ -28,9 +28,11 @@
             <a href="{{ route('proyek.index') }}" class="inline-flex min-h-10 items-center whitespace-nowrap px-4 py-2.5 rounded-lg bg-white border border-[#D6D3C9] text-[#14181F] font-semibold text-xs hover:border-[#0F2D52] transition">
                 Pantau Proyek Publik
             </a>
-            <a href="{{ route('audit.index') }}" class="inline-flex min-h-10 items-center whitespace-nowrap px-4 py-2.5 rounded-lg bg-[#EFECE4] border border-[#D6D3C9] text-[#0F2D52] font-semibold text-xs hover:border-[#0F2D52] transition">
-                Audit Trail SHA-256
-            </a>
+            @if ($user->canAccessAuditLedger())
+                <a href="{{ route('audit.index') }}" class="inline-flex min-h-10 items-center whitespace-nowrap px-4 py-2.5 rounded-lg bg-[#EFECE4] border border-[#D6D3C9] text-[#0F2D52] font-semibold text-xs hover:border-[#0F2D52] transition">
+                    Audit Trail SHA-256
+                </a>
+            @endif
         </div>
     </div>
 

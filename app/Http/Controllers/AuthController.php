@@ -3,9 +3,10 @@
 namespace App\Http\Controllers;
 
 use App\Models\User;
+use App\Services\AuditChainService;
+use Illuminate\Foundation\Auth\EmailVerificationRequest;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Foundation\Auth\EmailVerificationRequest;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Str;
@@ -19,7 +20,7 @@ class AuthController extends Controller
         return view('auth.login');
     }
 
-    public function login(Request $request): RedirectResponse
+    public function login(Request $request, AuditChainService $auditService): RedirectResponse
     {
         $validated = $request->validate([
             'login' => ['required', 'string'],
@@ -37,6 +38,19 @@ class AuthController extends Controller
         )) {
             $request->session()->regenerate();
 
+            $auditService->record(
+                $user,
+                'USER_LOGIN',
+                'User',
+                $user->username,
+                "Pengguna {$user->username} berhasil masuk ke portal.",
+                [
+                    'username' => $user->username,
+                    'role' => $user->role,
+                    'remember' => $request->boolean('remember'),
+                ]
+            );
+
             return redirect()->intended(route('dashboard'))
                 ->with('success', 'Selamat datang kembali di LOKAPANTAU.');
         }
@@ -51,7 +65,7 @@ class AuthController extends Controller
         return view('auth.register');
     }
 
-    public function register(Request $request): RedirectResponse
+    public function register(Request $request, AuditChainService $auditService): RedirectResponse
     {
         $request->merge([
             'username' => Str::lower(trim((string) $request->input('username'))),
@@ -78,6 +92,18 @@ class AuthController extends Controller
             'longitude' => $validated['longitude'],
             'avatar_color' => $palette[array_rand($palette)],
         ]);
+
+        $auditService->record(
+            $user,
+            'USER_REGISTERED',
+            'User',
+            $user->username,
+            "Pendaftaran akun baru {$user->username} (menunggu verifikasi email).",
+            [
+                'username' => $user->username,
+                'email_verified' => false,
+            ]
+        );
 
         $user->sendEmailVerificationNotification();
 
@@ -244,6 +270,8 @@ class AuthController extends Controller
 
     public function quickDemoLogin(Request $request, string $role): RedirectResponse
     {
+        abort_unless(config('app.demo_login'), 404);
+
         $demoEmailMap = [
             'warga' => 'warga@lokapantau.id',
             'petugas' => 'petugas@lokapantau.id',

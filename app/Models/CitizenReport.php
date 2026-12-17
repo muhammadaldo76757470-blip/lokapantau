@@ -9,6 +9,19 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class CitizenReport extends Model
 {
+    /**
+     * Peta transisi status yang sah (state machine tiket pengaduan).
+     *
+     * @var array<string, list<string>>
+     */
+    public const TRANSITIONS = [
+        'menunggu_verifikasi' => ['diproses'],
+        'diproses' => ['diproses', 'menunggu_konfirmasi_warga'],
+        'revisi' => ['diproses', 'menunggu_konfirmasi_warga'],
+        'menunggu_konfirmasi_warga' => ['selesai', 'revisi'],
+        'selesai' => [],
+    ];
+
     protected $fillable = [
         'ticket_code',
         'user_id',
@@ -27,6 +40,7 @@ class CitizenReport extends Model
         'status',
         'sla_hours',
         'sla_deadline',
+        'sla_reminded_at',
         'responded_at',
         'resolved_at',
         'closed_at',
@@ -42,30 +56,83 @@ class CitizenReport extends Model
             'upvotes_count' => 'integer',
             'is_anonymous' => 'boolean',
             'sla_deadline' => 'datetime',
+            'sla_reminded_at' => 'datetime',
             'responded_at' => 'datetime',
             'resolved_at' => 'datetime',
             'closed_at' => 'datetime',
         ];
     }
 
+    /** @return BelongsTo<User, $this> */
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class, 'user_id');
     }
 
+    /** @return BelongsTo<PublicProject, $this> */
     public function project(): BelongsTo
     {
         return $this->belongsTo(PublicProject::class, 'public_project_id');
     }
 
+    /** @return BelongsTo<User, $this> */
     public function assignedOfficer(): BelongsTo
     {
         return $this->belongsTo(User::class, 'assigned_officer_id');
     }
 
+    /** @return HasMany<ReportUpvote, $this> */
     public function upvotes(): HasMany
     {
         return $this->hasMany(ReportUpvote::class);
+    }
+
+    /**
+     * Ringkasan metrik SLA dalam satu query agregat (hemat memori untuk data besar).
+     *
+     * @return array{total: int, on_track: int, warning: int, overdue: int, awaiting_signoff: int}
+     */
+    public static function summaryMetrics(?Carbon $now = null): array
+    {
+        $now = ($now ?? Carbon::now('Asia/Jakarta'))->copy();
+        $warningThreshold = $now->copy()->addHours(18);
+
+        $row = static::query()->selectRaw(
+            "COUNT(*) as total,
+            SUM(CASE WHEN (status = 'selesai' AND COALESCE(resolved_at, closed_at, updated_at) <= sla_deadline)
+                OR (status != 'selesai' AND sla_deadline > ?) THEN 1 ELSE 0 END) as on_track,
+            SUM(CASE WHEN status != 'selesai' AND sla_deadline >= ? AND sla_deadline <= ? THEN 1 ELSE 0 END) as warning,
+            SUM(CASE WHEN (status = 'selesai' AND COALESCE(resolved_at, closed_at, updated_at) > sla_deadline)
+                OR (status != 'selesai' AND sla_deadline < ?) THEN 1 ELSE 0 END) as overdue,
+            SUM(CASE WHEN status = 'menunggu_konfirmasi_warga' THEN 1 ELSE 0 END) as awaiting_signoff",
+            [$warningThreshold, $now, $warningThreshold, $now]
+        )->first();
+
+        return [
+            'total' => (int) ($row->total ?? 0),
+            'on_track' => (int) ($row->on_track ?? 0),
+            'warning' => (int) ($row->warning ?? 0),
+            'overdue' => (int) ($row->overdue ?? 0),
+            'awaiting_signoff' => (int) ($row->awaiting_signoff ?? 0),
+        ];
+    }
+
+    /**
+     * @return list<string>
+     */
+    public function allowedTransitions(): array
+    {
+        return self::TRANSITIONS[$this->status];
+    }
+
+    public function canTransitionTo(string $status): bool
+    {
+        return in_array($status, $this->allowedTransitions(), true);
+    }
+
+    public function awaitingOfficerAction(): bool
+    {
+        return in_array($this->status, ['menunggu_verifikasi', 'diproses', 'revisi'], true);
     }
 
     public static function slaHoursForPriority(string $priority): int
@@ -147,12 +214,11 @@ class CitizenReport extends Model
     public function statusLabel(): string
     {
         return match ($this->status) {
+            'revisi' => 'Diminta Revisi Warga',
             'menunggu_verifikasi' => 'Menunggu Verifikasi',
             'diproses' => 'Sedang Ditangani',
             'menunggu_konfirmasi_warga' => 'Menunggu Konfirmasi Warga',
             'selesai' => 'Selesai & Terkonfirmasi',
-            'revisi' => 'Diminta Revisi Warga',
-            default => ucfirst($this->status),
         };
     }
 
@@ -191,7 +257,7 @@ class CitizenReport extends Model
             return 'Warga Anonim (Terverifikasi)';
         }
 
-        return $this->user?->name ?? 'Warga Semarang';
+        return $this->user->name ?? 'Warga Semarang';
     }
 
     public function isUpvotedBy(?User $user): bool

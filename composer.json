@@ -12,6 +12,7 @@
     },
     "require-dev": {
         "fakerphp/faker": "^1.23",
+        "larastan/larastan": "3.16.0",
         "laravel/pail": "^1.2.2",
         "laravel/pint": "^1.13",
         "laravel/sail": "^1.41",
@@ -32,6 +33,10 @@
         }
     },
     "scripts": {
+        "test": "php artisan test --compact",
+        "analyse": "vendor/bin/phpstan analyse --memory-limit=1G --no-progress",
+        "format": "vendor/bin/pint",
+        "format:test": "vendor/bin/pint --test",
         "post-autoload-dump": [
             "Illuminate\\Foundation\\ComposerScripts::postAutoloadDump",
             "@php artisan package:discover --ansi"

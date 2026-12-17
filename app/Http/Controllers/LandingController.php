@@ -23,19 +23,21 @@ class LandingController extends Controller
             ? round(($totalRealized / $totalAllocated) * 100, 1)
             : 0;
 
-        $allReports = CitizenReport::query()
+        $recentReports = CitizenReport::query()
             ->with(['project', 'user'])
             ->latest()
+            ->take(4)
             ->get();
 
-        $totalReports = $allReports->count();
-        $onTrackReports = $allReports->filter(fn (CitizenReport $r) => $r->slaState() !== 'overdue')->count();
+        $slaMetrics = CitizenReport::summaryMetrics();
+        $totalReports = $slaMetrics['total'];
+        $onTrackReports = max(0, $totalReports - $slaMetrics['overdue']);
         $slaComplianceRate = $totalReports > 0
             ? round(($onTrackReports / $totalReports) * 100, 1)
             : 100;
 
         $anomalyProjects = $projects->filter(fn (PublicProject $p) => $p->hasBudgetAnomaly());
-        $chainStatus = $auditService->verifyChain();
+        $chainStatus = $auditService->cachedVerification();
 
         $chartProjects = $projects->map(fn (PublicProject $p) => [
             'code' => $p->project_code,
@@ -65,7 +67,7 @@ class LandingController extends Controller
 
         return view('landing', [
             'projects' => $projects->take(3),
-            'recentReports' => $allReports->take(4),
+            'recentReports' => $recentReports,
             'recentAuditBlocks' => AuditLog::query()->orderByDesc('sequence_number')->take(4)->get(),
             'stats' => [
                 'total_allocated_compact' => PublicProject::formatCompactRupiah($totalAllocated),
@@ -75,7 +77,7 @@ class LandingController extends Controller
                 'anomaly_count' => $anomalyProjects->count(),
                 'total_reports' => $totalReports,
                 'sla_compliance_rate' => $slaComplianceRate,
-                'awaiting_citizen_signoff' => $allReports->where('status', 'menunggu_konfirmasi_warga')->count(),
+                'awaiting_citizen_signoff' => $slaMetrics['awaiting_signoff'],
             ],
             'chainStatus' => $chainStatus,
             'chartProjects' => $chartProjects,

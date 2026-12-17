@@ -4,7 +4,29 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>@yield('title', 'LOKAPANTAU | Portal Transparansi Anggaran & Layanan Publik')</title>
+    @php
+        $metaTitle = trim(strip_tags($__env->yieldContent('title', 'LOKAPANTAU | Portal Transparansi Anggaran & Layanan Publik')));
+        $metaDescription = trim(strip_tags($__env->yieldContent('description', 'LOKAPANTAU menghubungkan realisasi anggaran proyek publik dengan progres fisik lapangan, aduan warga berbasis SLA, serta catatan audit SHA-256 yang dapat diverifikasi publik.')));
+        $metaImage = asset('images/og-lokapantau.png');
+        $canonicalUrl = url()->current();
+    @endphp
+    <title>{{ $metaTitle }}</title>
+    <meta name="description" content="{{ $metaDescription }}">
+    <link rel="canonical" href="{{ $canonicalUrl }}">
+    <meta property="og:type" content="website">
+    <meta property="og:locale" content="id_ID">
+    <meta property="og:site_name" content="LOKAPANTAU">
+    <meta property="og:title" content="{{ $metaTitle }}">
+    <meta property="og:description" content="{{ $metaDescription }}">
+    <meta property="og:url" content="{{ $canonicalUrl }}">
+    <meta property="og:image" content="{{ $metaImage }}">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="{{ $metaTitle }}">
+    <meta name="twitter:description" content="{{ $metaDescription }}">
+    <meta name="twitter:image" content="{{ $metaImage }}">
+    <link rel="icon" href="{{ asset('favicon.ico') }}" sizes="any">
+    <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}">
+    <link rel="apple-touch-icon" href="{{ asset('apple-touch-icon.png') }}">
 
     <link rel="preconnect" href="https://fonts.bunny.net">
     <link href="https://fonts.bunny.net/css?family=newsreader:500,600,700|plus-jakarta-sans:400,500,600,700,800|jetbrains-mono:400,500,600" rel="stylesheet" />
@@ -12,6 +34,9 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="min-h-screen flex flex-col font-sans antialiased bg-[#F6F5F0] text-[#14181F] selection:bg-[#0F2D52] selection:text-white">
+    <a href="#main-content" class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:px-4 focus:py-2 focus:rounded-lg focus:bg-[#0F2D52] focus:text-white focus:font-semibold focus:text-sm">
+        Lewati ke konten utama
+    </a>
     <!-- Institutional Top Strip -->
     <div class="bg-[#0F2D52] text-slate-100 text-xs">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2 flex flex-wrap items-center justify-between gap-2">
@@ -21,6 +46,7 @@
                 <span class="hidden md:inline text-slate-200">Portal Transparansi Anggaran, Proyek Daerah &amp; Aduan Ber-SLA</span>
             </div>
 
+            @if (config('app.demo_login'))
             <div class="flex flex-wrap items-center gap-1.5">
                 <span class="text-slate-200 mr-1 hidden sm:inline">Ganti Peran Demo:</span>
                 @foreach (['warga' => 'Warga', 'petugas' => 'Petugas PU', 'auditor' => 'Auditor'] as $roleKey => $roleText)
@@ -36,6 +62,7 @@
                     </form>
                 @endforeach
             </div>
+            @endif
         </div>
     </div>
 
@@ -65,8 +92,11 @@
                             ['route' => 'landing', 'label' => 'Ringkasan', 'active' => request()->routeIs('landing')],
                             ['route' => 'proyek.index', 'label' => 'Proyek & Anggaran', 'active' => request()->routeIs('proyek.*')],
                             ['route' => 'laporan.index', 'label' => 'Laporan SLA', 'active' => request()->routeIs('laporan.*')],
-                            ['route' => 'audit.index', 'label' => 'Audit Trail', 'active' => request()->routeIs('audit.*')],
+                            ['route' => 'dampak', 'label' => 'Dampak', 'active' => request()->routeIs('dampak')],
                         ];
+                        if (auth()->check() && auth()->user()->canAccessAuditLedger()) {
+                            $navItems[] = ['route' => 'audit.index', 'label' => 'Audit Trail', 'active' => request()->routeIs('audit.*')];
+                        }
                     @endphp
                     @foreach ($navItems as $item)
                         <a href="{{ route($item['route']) }}"
@@ -138,8 +168,11 @@
             <a href="{{ route('landing') }}" class="flex min-h-10 items-center px-3 py-2 rounded-lg text-sm font-semibold text-[#14181F] hover:bg-[#F6F5F0]">Ringkasan</a>
             <a href="{{ route('proyek.index') }}" class="flex min-h-10 items-center px-3 py-2 rounded-lg text-sm font-semibold text-[#14181F] hover:bg-[#F6F5F0]">Proyek &amp; Anggaran</a>
             <a href="{{ route('laporan.index') }}" class="flex min-h-10 items-center px-3 py-2 rounded-lg text-sm font-semibold text-[#14181F] hover:bg-[#F6F5F0]">Laporan SLA</a>
-            <a href="{{ route('audit.index') }}" class="flex min-h-10 items-center px-3 py-2 rounded-lg text-sm font-semibold text-[#14181F] hover:bg-[#F6F5F0]">Audit Trail</a>
+            <a href="{{ route('dampak') }}" class="flex min-h-10 items-center px-3 py-2 rounded-lg text-sm font-semibold text-[#14181F] hover:bg-[#F6F5F0]">Dampak &amp; Studi Kasus</a>
             @auth
+                @if (auth()->user()->canAccessAuditLedger())
+                    <a href="{{ route('audit.index') }}" class="flex min-h-10 items-center px-3 py-2 rounded-lg text-sm font-semibold text-[#14181F] hover:bg-[#F6F5F0]">Audit Trail</a>
+                @endif
                 @if (auth()->user()->isAdmin())
                     <a href="{{ route('admin.pendaftar.index') }}" class="flex min-h-10 items-center px-3 py-2 rounded-lg text-sm font-semibold text-amber-900 bg-amber-50">Panel Admin</a>
                 @endif
@@ -196,7 +229,7 @@
     @endif
 
     <!-- Page Content -->
-    <main class="flex-1">
+    <main id="main-content" class="flex-1">
         @yield('content')
     </main>
 
@@ -214,7 +247,12 @@
                     <div class="font-bold text-[#14181F] mb-2">Direktori Portal</div>
                     <div><a href="{{ route('proyek.index') }}" class="hover:text-[#0F2D52] hover:underline">Proyek &amp; Serapan Anggaran</a></div>
                     <div><a href="{{ route('laporan.index') }}" class="hover:text-[#0F2D52] hover:underline">Pelacak SLA Laporan Warga</a></div>
-                    <div><a href="{{ route('audit.index') }}" class="hover:text-[#0F2D52] hover:underline">Catatan Audit SHA-256</a></div>
+                    <div><a href="{{ route('dampak') }}" class="hover:text-[#0F2D52] hover:underline">Dampak &amp; Studi Kasus</a></div>
+                    @auth
+                        @if (auth()->user()->canAccessAuditLedger())
+                            <div><a href="{{ route('audit.index') }}" class="hover:text-[#0F2D52] hover:underline">Catatan Audit SHA-256</a></div>
+                        @endif
+                    @endauth
                 </div>
                 <div class="text-sm text-slate-600 space-y-2">
                     <div class="font-bold text-[#14181F]">TECHCOMFEST 2027</div>

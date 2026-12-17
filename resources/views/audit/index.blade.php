@@ -26,6 +26,12 @@
             <a href="{{ route('audit.print') }}" target="_blank" class="inline-flex min-h-11 items-center gap-2 whitespace-nowrap px-4 py-2.5 rounded-lg bg-[#EFECE4] border border-[#D6D3C9] text-[#0F2D52] font-semibold text-xs hover:border-[#0F2D52] transition">
                 Cetak Laporan Resmi
             </a>
+            <form method="POST" action="{{ route('audit.anchor') }}">
+                @csrf
+                <button type="submit" class="inline-flex min-h-11 items-center gap-2 whitespace-nowrap px-4 py-2.5 rounded-lg bg-white border border-[#D6D3C9] text-[#0F2D52] font-semibold text-xs hover:border-[#0F2D52] transition cursor-pointer">
+                    Simpan Jangkar Eksternal
+                </button>
+            </form>
         </div>
     </div>
 
@@ -38,7 +44,10 @@
                 </div>
                 <p class="text-xs text-slate-700">
                     Diperiksa otomatis pada <span class="font-mono font-semibold text-[#14181F]">{{ $verification['checked_at'] }}</span>.
-                    Setiap blok dihitung ulang menggunakan <span class="font-mono text-[#0F2D52]">SHA-256(seq | timestamp | role | action | entity | prev_hash | payload)</span>.
+                    Setiap blok dihitung ulang menggunakan <span class="font-mono text-[#0F2D52]">SHA-256(seq | timestamp | role | aktor | action | entity | prev_hash | ringkasan | payload)</span>.
+                    @if (! empty($verification['anchor']))
+                        <br>Jangkar eksternal: blok #{{ $verification['anchor']['sequence_number'] }} ({{ \Illuminate\Support\Str::limit($verification['anchor']['hash'], 16) }}…).
+                    @endif
                 </p>
             </div>
             <div class="min-w-0 overflow-hidden p-3 rounded-lg bg-white border border-[#E2DFD7]">
@@ -141,6 +150,12 @@
             </div>
         @endforeach
     </div>
+
+    @if ($logs->hasPages())
+        <div class="pt-2">
+            {{ $logs->links() }}
+        </div>
+    @endif
 
     <!-- JSON Payload Inspector Modal -->
     <div x-show="selectedPayload !== null" x-cloak class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">

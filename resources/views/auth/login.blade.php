@@ -9,7 +9,13 @@
         <div class="lg:col-span-6 editorial-card p-6 sm:p-8 space-y-6">
             <div>
                 <h1 class="font-serif text-3xl font-bold text-[#14181F]">Masuk ke LOKAPANTAU</h1>
-                <p class="text-sm text-slate-600 mt-1">Gunakan akun terdaftar Anda atau pilih peran demo di samping untuk langsung mencoba seluruh alur.</p>
+                <p class="text-sm text-slate-600 mt-1">
+                    @if (config('app.demo_login'))
+                        Gunakan akun terdaftar Anda atau pilih peran demo di samping untuk langsung mencoba seluruh alur.
+                    @else
+                        Gunakan akun terdaftar Anda untuk mengakses layanan LOKAPANTAU.
+                    @endif
+                </p>
             </div>
 
             <form method="POST" action="{{ route('login.submit') }}" class="space-y-4">
@@ -39,6 +45,7 @@
         </div>
 
         <!-- 1-Click Judge Demo Role Cards -->
+        @if (config('app.demo_login'))
         <div class="lg:col-span-6 space-y-4">
             <div class="editorial-card p-6 space-y-4 bg-[#FAF9F6]">
                 <div>
@@ -82,6 +89,7 @@
                 </div>
             </div>
         </div>
+        @endif
     </div>
 </div>
 @endsection

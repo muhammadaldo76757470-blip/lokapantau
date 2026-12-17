@@ -111,7 +111,7 @@
             <div class="editorial-card editorial-card-hover overflow-hidden flex flex-col justify-between">
                 @if ($project->thumbnailUrl())
                     <div class="relative h-44 w-full bg-slate-200 border-b border-[#E2DFD7]">
-                        <img src="{{ $project->thumbnailUrl() }}" alt="{{ $project->title }}" class="w-full h-full object-cover">
+                        <img src="{{ $project->thumbnailUrl() }}" alt="{{ $project->title }}" width="1376" height="768" loading="lazy" decoding="async" class="w-full h-full object-cover">
                         <div class="absolute top-3 left-3 right-3 flex items-center justify-between gap-2 text-[11px]">
                             <span class="px-2 py-0.5 rounded bg-white/95 border border-[#D6D3C9] font-mono font-semibold text-[#14181F]">{{ $project->project_code }}</span>
                             <span class="px-2 py-0.5 rounded border font-semibold {{ $project->riskBadgeClass() }}">{{ $project->riskLabel() }}</span>

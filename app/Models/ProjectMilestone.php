@@ -30,6 +30,7 @@ class ProjectMilestone extends Model
         ];
     }
 
+    /** @return BelongsTo<PublicProject, $this> */
     public function project(): BelongsTo
     {
         return $this->belongsTo(PublicProject::class, 'public_project_id');

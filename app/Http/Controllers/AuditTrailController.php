@@ -15,7 +15,7 @@ class AuditTrailController extends Controller
 {
     public function index(Request $request, AuditChainService $auditService): View
     {
-        $verification = $auditService->verifyChain();
+        $verification = $auditService->cachedVerification();
 
         $query = AuditLog::query()->with('actor');
 
@@ -36,7 +36,7 @@ class AuditTrailController extends Controller
             });
         }
 
-        $logs = $query->orderByDesc('sequence_number')->get();
+        $logs = $query->orderByDesc('sequence_number')->paginate(50)->withQueryString();
 
         return view('audit.index', [
             'logs' => $logs,
@@ -57,12 +57,27 @@ class AuditTrailController extends Controller
 
         return redirect()
             ->route('audit.index')
-            ->with('error', 'PERINGATAN INTEGRITAS: Ditemukan ketidaksesuaian hash pada ' . count($verification['anomalies']) . ' blok audit!');
+            ->with('error', 'PERINGATAN INTEGRITAS: Ditemukan ketidaksesuaian hash pada '.count($verification['anomalies']).' blok audit!');
+    }
+
+    public function anchor(AuditChainService $auditService): RedirectResponse
+    {
+        $anchor = $auditService->anchorChain();
+
+        if ($anchor === null) {
+            return redirect()
+                ->route('audit.index')
+                ->with('error', 'Ledger audit masih kosong; belum ada blok untuk dijadikan jangkar.');
+        }
+
+        return redirect()
+            ->route('audit.index')
+            ->with('success', "Jangkar eksternal blok #{$anchor['sequence_number']} tersimpan (hash: {$anchor['hash']}).");
     }
 
     public function exportCsv(): StreamedResponse
     {
-        $filename = 'lokapantau-audit-trail-' . now('Asia/Jakarta')->format('Ymd-His') . '.csv';
+        $filename = 'lokapantau-audit-trail-'.now('Asia/Jakarta')->format('Ymd-His').'.csv';
 
         return response()->streamDownload(function () {
             $handle = fopen('php://output', 'w');
@@ -85,7 +100,7 @@ class AuditTrailController extends Controller
                 foreach ($rows as $row) {
                     fputcsv($handle, [
                         $row->sequence_number,
-                        $row->recorded_at?->setTimezone('Asia/Jakarta')->format('Y-m-d H:i:s'),
+                        $row->recorded_at->setTimezone('Asia/Jakarta')->format('Y-m-d H:i:s'),
                         $row->actor_name,
                         $row->actor_role,
                         $row->action_type,

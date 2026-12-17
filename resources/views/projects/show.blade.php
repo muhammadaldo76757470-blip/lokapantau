@@ -1,6 +1,7 @@
 @extends('layouts.app')
 
 @section('title', $project->title . ' | LOKAPANTAU')
+@section('description', \Illuminate\Support\Str::limit(strip_tags($project->description), 155))
 
 @section('content')
 <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
@@ -21,7 +22,7 @@
     <div class="editorial-card overflow-hidden">
         @if ($project->thumbnailUrl())
             <div class="relative h-56 sm:h-64 w-full bg-slate-200 border-b border-[#E2DFD7]">
-                <img src="{{ $project->thumbnailUrl() }}" alt="{{ $project->title }}" class="w-full h-full object-cover">
+                <img src="{{ $project->thumbnailUrl() }}" alt="{{ $project->title }}" width="1376" height="768" decoding="async" class="w-full h-full object-cover">
                 <div class="absolute bottom-4 left-6 right-6 flex flex-wrap items-center justify-between gap-3">
                     <div class="flex flex-wrap items-center gap-2 text-xs">
                         <span class="px-2.5 py-1 rounded bg-white/95 border border-[#D6D3C9] font-mono font-bold text-[#14181F]">{{ $project->project_code }}</span>
@@ -159,7 +160,7 @@
                 </div>
             @endif
 
-            @if (auth()->check() && auth()->user()->canManageGovernance())
+            @if (auth()->check() && auth()->user()->isPetugas())
                 <div class="editorial-card p-6 border-2 border-[#0F2D52]/25">
                     <div class="text-xs font-mono uppercase tracking-wider text-[#0F2D52] font-bold">Panel Kendali {{ auth()->user()->roleLabel() }}</div>
                     <h2 class="font-serif text-xl font-bold text-[#14181F] mt-1 mb-4">Perbarui Progres &amp; Realisasi</h2>
@@ -222,10 +223,40 @@
                 </div>
             @endif
 
+            @if (auth()->check() && auth()->user()->isAuditor())
+                <div class="editorial-card p-6 border-2 border-[#0F2D52]/25 space-y-3">
+                    <div class="text-xs font-mono uppercase tracking-wider text-[#0F2D52] font-bold">Panel Verifikasi {{ auth()->user()->roleLabel() }}</div>
+                    <h2 class="font-serif text-xl font-bold text-[#14181F]">Pengesahan Progres Proyek</h2>
+
+                    @if ($project->isVerified())
+                        <div class="p-3.5 rounded-lg bg-emerald-50 border border-emerald-200 text-xs text-emerald-800">
+                            Terverifikasi oleh <strong>{{ $project->verifier?->name ?? 'Auditor' }}</strong>
+                            pada {{ $project->verified_at?->format('d M Y H:i') }} WIB.
+                        </div>
+                    @else
+                        <p class="text-xs text-slate-600">Progres dan realisasi proyek ini belum diverifikasi auditor. Setiap pembaruan oleh petugas akan mereset pengesahan sebelumnya.</p>
+                    @endif
+
+                    <form method="POST" action="{{ route('proyek.verify', $project->id) }}" class="space-y-3">
+                        @csrf
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Catatan Verifikasi Auditor (Wajib)</label>
+                            <textarea name="verification_note" rows="3" required placeholder="Contoh: Hasil inspeksi lapangan dan rekonsiliasi serapan sesuai dengan progres fisik."
+                                      class="w-full px-3 py-2 rounded-lg bg-white border border-slate-300 text-sm text-[#14181F] focus:outline-none focus:border-[#0F2D52]">{{ old('verification_note') }}</textarea>
+                        </div>
+                        <button type="submit" class="w-full py-2.5 rounded-lg bg-emerald-700 text-white font-semibold text-sm hover:bg-emerald-800 transition cursor-pointer">
+                            Sahkan Progres &amp; Kunci ke Rantai Audit
+                        </button>
+                    </form>
+                </div>
+            @endif
+
             <div class="editorial-card p-6">
                 <div class="flex items-center justify-between gap-2 mb-4">
                     <h2 class="font-serif text-xl font-bold text-[#14181F]">Jejak Audit Proyek (SHA-256)</h2>
-                    <a href="{{ route('audit.index', ['search' => $project->project_code]) }}" class="text-xs font-semibold text-[#0F2D52] hover:underline">Lihat Penuh</a>
+                    @if (auth()->check() && auth()->user()->canAccessAuditLedger())
+                        <a href="{{ route('audit.index', ['search' => $project->project_code]) }}" class="text-xs font-semibold text-[#0F2D52] hover:underline">Lihat Penuh</a>
+                    @endif
                 </div>
                 <div class="space-y-3">
                     @foreach ($auditLogs as $log)

@@ -26,7 +26,7 @@ return new class extends Migration
             $candidate = $base;
             $suffix = 1;
             while (DB::table('users')->where('username', $candidate)->exists()) {
-                $candidate = $base . $suffix++;
+                $candidate = $base.$suffix++;
             }
 
             DB::table('users')->where('id', $row->id)->update([
