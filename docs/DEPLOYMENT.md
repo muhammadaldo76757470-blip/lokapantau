@@ -88,7 +88,7 @@ Tambahkan satu cron job agar pengingat SLA (`sla:remind`) berjalan tiap jam:
 
 Pada shared hosting cPanel, tambahkan melalui menu **Cron Jobs**.
 
-Jika paket hosting **tidak menyediakan Cron Jobs/SSH** (mis. Hosting Murah AnymHost Elite 3 GB), gunakan endpoint token `GET https://domain-anda/cron/sla-remind/{SCHEDULER_TOKEN}` dari layanan cron eksternal (cron-job.org) tiap jam. Isi `SCHEDULER_TOKEN` acak panjang di `.env`. Panduan lengkap: **[docs/DEPLOY-HOSTING-MURAH.md](DEPLOY-HOSTING-MURAH.md)**.
+Jika paket hosting **tidak menyediakan Cron Jobs/SSH**, gunakan endpoint token `GET https://domain-anda/cron/sla-remind/{SCHEDULER_TOKEN}` dari layanan cron eksternal tiap jam. Isi `SCHEDULER_TOKEN` acak panjang di `.env` dan jaga kerahasiaannya; bila token bocor, ganti nilainya di `.env` lalu perbarui URL cron.
 
 ## 8. Smoke Test Setelah Deploy
 Lakukan pengecekan berikut dari browser/terminal:

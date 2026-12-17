@@ -1,6 +1,8 @@
 /.phpunit.cache
 /.hallmark
 /docs/superpowers
+/docs/DEPLOY-HOSTING-MURAH.md
+/docs/SKRIP-DEMO-VIDEO.md
 /Rulebook*.pdf
 /node_modules
 /deploy
