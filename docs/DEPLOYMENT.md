@@ -61,6 +61,7 @@ php artisan audit:anchor
 ```
 
 Catatan:
+- `storage:link` opsional: disk `public` sudah menulis langsung ke `public/storage` bila symlink belum dibuat. Pada hosting tanpa SSH, cukup unggah foto bukti bawaan ke `public/storage/`.
 - `db:seed` mengisi 6 proyek, 6 laporan, akun demo, dan ledger audit awal beserta jangkar eksternal.
 - Jangan menjalankan `db:seed` dua kali pada database yang sama (seeder tidak idempoten); gunakan `php artisan migrate:fresh --seed --force` untuk mengulang dari nol.
 - `php artisan audit:anchor` membuat/memperbarui `storage/app/private/audit-anchors/head.json`.
@@ -86,6 +87,8 @@ Tambahkan satu cron job agar pengingat SLA (`sla:remind`) berjalan tiap jam:
 ```
 
 Pada shared hosting cPanel, tambahkan melalui menu **Cron Jobs**.
+
+Jika paket hosting **tidak menyediakan Cron Jobs/SSH** (mis. Hosting Murah AnymHost Elite 3 GB), gunakan endpoint token `GET https://domain-anda/cron/sla-remind/{SCHEDULER_TOKEN}` dari layanan cron eksternal (cron-job.org) tiap jam. Isi `SCHEDULER_TOKEN` acak panjang di `.env`. Panduan lengkap: **[docs/DEPLOY-HOSTING-MURAH.md](DEPLOY-HOSTING-MURAH.md)**.
 
 ## 8. Smoke Test Setelah Deploy
 Lakukan pengecekan berikut dari browser/terminal:

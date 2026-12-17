@@ -8,10 +8,16 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ImpactController;
 use App\Http\Controllers\LandingController;
 use App\Http\Controllers\ProjectTransparencyController;
+use App\Http\Controllers\SchedulerController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [LandingController::class, 'index'])->name('landing');
 Route::get('/dampak', [ImpactController::class, 'index'])->name('dampak');
+
+// Pemicu pengingat SLA untuk cron eksternal (hosting tanpa SSH/Cron Jobs).
+Route::get('/cron/sla-remind/{token}', [SchedulerController::class, 'slaRemind'])
+    ->middleware('throttle:10,1')
+    ->name('cron.sla-remind');
 
 // Transparansi Anggaran & Pengawasan Proyek Publik
 Route::get('/proyek', [ProjectTransparencyController::class, 'index'])->name('proyek.index');

@@ -96,6 +96,7 @@ CI GitHub Actions (`.github/workflows/tests.yml`) menjalankan test suite, Pint, 
 ## Dokumentasi
 - **[docs/PANDUAN-JURI.md](docs/PANDUAN-JURI.md)** — panduan singkat untuk dewan juri: akun demo, alur uji 5 menit, bukti teknis, dan FAQ.
 - **[docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)** — checklist hosting produksi (env, build aset, migrasi, storage, cron scheduler, smoke test).
+- **[docs/DEPLOY-HOSTING-MURAH.md](docs/DEPLOY-HOSTING-MURAH.md)** — panduan khusus hosting murah tanpa SSH/Composer/Cron (AnymHost Elite 3 GB): unggah paket siap pakai, impor database, cron SLA eksternal, dan reset data.
 - **[docs/SKRIP-DEMO-VIDEO.md](docs/SKRIP-DEMO-VIDEO.md)** — struktur dan naskah video demo 4–5 menit sesuai kriteria penilaian.
 
 ## Catatan

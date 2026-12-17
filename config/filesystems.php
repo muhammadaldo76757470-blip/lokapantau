@@ -40,8 +40,10 @@ return [
 
         'public' => [
             'driver' => 'local',
-            'root' => storage_path('app/public'),
-            'url' => env('APP_URL').'/storage',
+            // Disimpan langsung di public/storage agar unggahan bukti tetap tampil
+            // di hosting tanpa SSH (tanpa perlu menjalankan `php artisan storage:link`).
+            'root' => env('PUBLIC_DISK_ROOT') ?: public_path('storage'),
+            'url' => rtrim((string) env('APP_URL'), '/').'/storage',
             'visibility' => 'public',
             'throw' => false,
             'report' => false,

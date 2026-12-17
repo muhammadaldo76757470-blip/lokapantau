@@ -3,6 +3,7 @@
 /docs/superpowers
 /Rulebook*.pdf
 /node_modules
+/deploy
 /public/build
 /public/hot
 /public/storage
