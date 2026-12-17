@@ -14,7 +14,7 @@
                 this.locating = true;
                 this.gpsError = '';
                 if (!navigator.geolocation) {
-                    this.gpsError = 'Browser tidak mendukung GPS. Gunakan tombol "Gunakan Lokasi Default" untuk melanjutkan.';
+                    this.gpsError = 'Browser tidak mendukung GPS. Gunakan tombol &quot;Gunakan Lokasi Default&quot; untuk melanjutkan.';
                     this.locating = false;
                     return;
                 }
@@ -25,7 +25,7 @@
                         this.locating = false;
                     },
                     () => {
-                        this.gpsError = 'Izin lokasi ditolak. Aktifkan izin lokasi browser, atau gunakan tombol "Gunakan Lokasi Default" (Titik Semarang).';
+                        this.gpsError = 'Izin lokasi ditolak. Aktifkan izin lokasi browser, atau gunakan tombol &quot;Gunakan Lokasi Default&quot; (Titik Semarang).';
                         this.locating = false;
                     },
                     { enableHighAccuracy: true, timeout: 10000 }

@@ -55,6 +55,32 @@ class LandingExperienceTest extends TestCase
             ->assertSee('Gunakan Lokasi Default');
     }
 
+    public function test_registration_alpine_state_attribute_is_not_broken_by_quotes(): void
+    {
+        $html = $this->get(route('register'))->assertOk()->getContent();
+
+        $previous = libxml_use_internal_errors(true);
+        $dom = new \DOMDocument;
+        $dom->loadHTML($html, LIBXML_NONET);
+        libxml_clear_errors();
+        libxml_use_internal_errors($previous);
+        $xpath = new \DOMXPath($dom);
+
+        $node = null;
+        foreach ($xpath->query('//*[@x-data]') as $candidate) {
+            if (str_contains($candidate->getAttribute('x-data'), 'locate()')) {
+                $node = $candidate;
+                break;
+            }
+        }
+
+        $this->assertNotNull($node, 'Elemen dengan state Alpine locate() tidak ditemukan.');
+        $xData = $node->getAttribute('x-data');
+        $this->assertStringContainsString('useDefaultLocation()', $xData);
+        $this->assertStringContainsString("'-6.9932000'", $xData);
+        $this->assertStringContainsString('Gunakan Lokasi Default', $xData);
+    }
+
     public function test_unknown_url_renders_branded_not_found_page(): void
     {
         $this->get('/halaman-yang-tidak-ada')
